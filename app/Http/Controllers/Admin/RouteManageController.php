@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Route;
+use App\Services\RouteMapService;
 use Illuminate\Http\Request;
 
 class RouteManageController extends Controller
@@ -29,9 +30,13 @@ class RouteManageController extends Controller
             $query->where('status', (int) $status);
         }
 
-        $routes = $query->orderBy('origin', 'asc')->paginate(12);
+        $routes = $query->orderBy('origin', 'asc')->paginate(12)->withQueryString();
 
-        return view('admin.routes.index', compact('routes', 'search', 'status'));
+        $mapService = app(RouteMapService::class);
+        $routeMapPayloads = $routes->getCollection()
+            ->mapWithKeys(fn (Route $r) => [$r->id => $mapService->buildRoutePayload($r)]);
+
+        return view('admin.routes.index', compact('routes', 'search', 'status', 'routeMapPayloads'));
     }
 
     /**
@@ -73,6 +78,8 @@ class RouteManageController extends Controller
             'status' => $request->status,
         ]);
 
+        app(RouteMapService::class)->syncRoutePathCoordinates($route);
+
         return back()->with('success', 'Thêm tuyến đường thành công!');
     }
 
@@ -110,6 +117,10 @@ class RouteManageController extends Controller
             return back()->withInput()->with('error', 'Tuyến đường này đã tồn tại!');
         }
 
+        $endpointsChanged = $route->origin !== $origin
+            || $route->destination !== $destination
+            || empty($route->path_coordinates);
+
         $route->update([
             'origin' => $origin,
             'destination' => $destination,
@@ -118,6 +129,10 @@ class RouteManageController extends Controller
             'base_price' => $request->base_price,
             'status' => $request->status,
         ]);
+
+        if ($endpointsChanged) {
+            app(RouteMapService::class)->syncRoutePathCoordinates($route, true);
+        }
 
         return back()->with('success', 'Cập nhật tuyến đường thành công!');
     }

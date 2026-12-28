@@ -34,6 +34,8 @@ class AdminMiddleware
                 ->with('error', 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị hệ thống.');
         }
 
+        session(['active_workspace' => 'admin']);
+
         return $next($request);
     }
 }

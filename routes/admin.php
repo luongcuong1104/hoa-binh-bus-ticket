@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BookingManageController;
+use App\Http\Controllers\Admin\CancellationRequestController;
 use App\Http\Controllers\Admin\CounterTicketController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\RouteManageController;
@@ -28,12 +29,24 @@ Route::middleware(['auth', 'role:admin,staff'])->prefix('admin')->name('admin.')
     // 2.2 Quản lý vé xe
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/tickets/{id}/print', [TicketController::class, 'print'])->name('tickets.print');
+    Route::post('/tickets/{id}/record-print', [TicketController::class, 'recordPrint'])->name('tickets.recordPrint');
     Route::post('/tickets/{id}/status', [TicketController::class, 'updateStatus'])->name('tickets.status');
+    Route::patch('/tickets/{id}/passenger', [TicketController::class, 'updatePassenger'])->name('tickets.passenger.update');
+
+    // 2.3 Quản lý yêu cầu hủy đơn (Chỉ Admin)
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/cancellation-requests', [CancellationRequestController::class, 'index'])->name('cancellation_requests.index');
+        Route::post('/cancellation-requests/{id}/approve', [CancellationRequestController::class, 'approve'])->name('cancellation_requests.approve');
+        Route::post('/cancellation-requests/{id}/reject', [CancellationRequestController::class, 'reject'])->name('cancellation_requests.reject');
+    });
 
     // 3. Lịch trình chuyến xe
     Route::get('/trips', [TripManageController::class, 'index'])->name('trips');
+    Route::get('/trips/group-days', [TripManageController::class, 'groupDays'])->name('trips.groupDays');
+    Route::get('/trips/check-vehicles', [TripManageController::class, 'checkAvailableVehicles'])->name('trips.checkVehicles');
     Route::middleware('role:admin')->group(function () {
         Route::post('/trips', [TripManageController::class, 'store'])->name('trips.store');
+        Route::post('/trips/bulk-action', [TripManageController::class, 'bulkAction'])->name('trips.bulkAction');
         Route::match(['put', 'post'], '/trips/{id}', [TripManageController::class, 'update'])->name('trips.update');
         Route::delete('/trips/{id}', [TripManageController::class, 'destroy'])->name('trips.destroy');
     });

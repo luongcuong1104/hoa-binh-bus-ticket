@@ -15,6 +15,16 @@ class TripSeat extends Model
 
     public $timestamps = false;
 
+    public const STATUS_AVAILABLE = 'available';
+    public const STATUS_LOCKED = 'locked';
+    public const STATUS_BOOKED = 'booked';
+
+    public const STATUSES = [
+        self::STATUS_AVAILABLE,
+        self::STATUS_LOCKED,
+        self::STATUS_BOOKED,
+    ];
+
     protected $fillable = [
         'trip_id',
         'seat_code',

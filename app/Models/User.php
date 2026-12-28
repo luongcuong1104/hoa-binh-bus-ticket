@@ -67,7 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Sinh mã OTP 6 chữ số ngẫu nhiên có hiệu lực trong 10 phút.
+     * Sinh mã OTP 6 chữ số ngẫu nhiên có hiệu lực trong 3 phút.
      */
     public function generateEmailVerificationCode(): string
     {
@@ -75,7 +75,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $this->forceFill([
             'email_verification_code' => $code,
-            'email_verification_expires_at' => Carbon::now()->addMinutes(10),
+            'email_verification_expires_at' => Carbon::now()->addMinutes(3),
         ])->save();
 
         return $code;
@@ -152,5 +152,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'user_id');
+    }
+
+    /**
+     * Danh sách thông báo của người dùng.
+     */
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(AppNotification::class, 'user_id');
+    }
+
+    /**
+     * Danh sách yêu cầu hủy đơn của người dùng.
+     */
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(CancellationRequest::class, 'user_id');
     }
 }

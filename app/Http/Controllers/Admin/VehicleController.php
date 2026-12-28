@@ -36,7 +36,7 @@ class VehicleController extends Controller
             $query->where('status', (int) $status);
         }
 
-        $vehicles = $query->orderBy('id', 'desc')->paginate(12);
+        $vehicles = $query->orderBy('id', 'desc')->paginate(12)->withQueryString();
         $templates = VehicleTemplateService::getTemplates();
 
         return view('admin.operators.index', compact('vehicles', 'search', 'status', 'templates'));
@@ -50,6 +50,7 @@ class VehicleController extends Controller
         $request->validate([
             'license_plate' => 'required|string|max:20',
             'vehicle_type' => 'required|string|max:50',
+            'assistant_phone' => 'nullable|string|max:20',
             'total_seats' => 'nullable|integer|min:1|max:100',
             'floors' => 'nullable|in:1,2',
             'status' => 'required|in:0,1',
@@ -72,6 +73,7 @@ class VehicleController extends Controller
             $vehicle = Vehicle::create([
                 'license_plate' => $licensePlate,
                 'vehicle_type' => $type,
+                'assistant_phone' => $request->filled('assistant_phone') ? trim((string) $request->assistant_phone) : null,
                 'total_seats' => $totalSeats,
                 'floors' => $floors,
                 'status' => $request->status,
@@ -113,6 +115,7 @@ class VehicleController extends Controller
         $request->validate([
             'license_plate' => 'required|string|max:20',
             'vehicle_type' => 'required|string|max:50',
+            'assistant_phone' => 'nullable|string|max:20',
             'total_seats' => 'nullable|integer|min:1|max:100',
             'status' => 'required|in:0,1',
         ]);
@@ -134,10 +137,13 @@ class VehicleController extends Controller
         DB::transaction(function () use ($vehicle, $request, $licensePlate, $type, $tpl) {
             $oldType = $vehicle->vehicle_type;
 
+            $assistantPhone = $request->filled('assistant_phone') ? trim((string) $request->assistant_phone) : null;
+
             if ($tpl && isset($tpl['seats'])) {
                 $vehicle->update([
                     'license_plate' => $licensePlate,
                     'vehicle_type' => $tpl['name'],
+                    'assistant_phone' => $assistantPhone,
                     'total_seats' => $tpl['total_seats'],
                     'floors' => $tpl['floors'],
                     'status' => $request->status,
@@ -160,6 +166,7 @@ class VehicleController extends Controller
                 $vehicle->update([
                     'license_plate' => $licensePlate,
                     'vehicle_type' => $type,
+                    'assistant_phone' => $assistantPhone,
                     'total_seats' => $request->total_seats,
                     'status' => $request->status,
                 ]);

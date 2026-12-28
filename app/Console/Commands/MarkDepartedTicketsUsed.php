@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Ticket;
+use App\Models\Trip;
 use Illuminate\Console\Command;
 
 class MarkDepartedTicketsUsed extends Command
@@ -15,15 +16,16 @@ class MarkDepartedTicketsUsed extends Command
     /**
      * Mô tả lệnh Artisan.
      */
-    protected $description = 'Tự động chuyển trạng thái vé đã thanh toán sang đã sử dụng khi đến giờ xe xuất phát';
+    protected $description = 'Tự động đồng bộ trạng thái chuyến xe (đã xuất bến / đã hoàn thành) và vé (đã lên xe / đã hoàn thành)';
 
     /**
      * Thực thi lệnh.
      */
     public function handle(): int
     {
-        $updatedCount = Ticket::markDepartedTicketsAsUsed(true);
-        $this->info("Đã tự động cập nhật {$updatedCount} vé sang trạng thái đã sử dụng.");
+        $updatedTrips = Trip::syncLifecycleStatuses(true);
+        $updatedTickets = Ticket::markDepartedTicketsAsUsed(true);
+        $this->info("Đã đồng bộ {$updatedTrips} chuyến xe và {$updatedTickets} vé.");
 
         return self::SUCCESS;
     }

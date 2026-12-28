@@ -7,6 +7,7 @@ use App\Models\SeatTemplate;
 use App\Models\Trip;
 use App\Models\TripSeat;
 use App\Models\Vehicle;
+use App\Services\VehicleTemplateService;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -21,64 +22,64 @@ class TripSeeder extends Seeder
         // 1. Thêm các tuyến xe phong phú
         $routesData = [
             [
-                'origin' => 'Hòa Bình',
-                'destination' => 'Hà Nội (Mỹ Đình)',
+                'origin' => 'Bến xe Hòa Bình',
+                'destination' => 'Bến xe Mỹ Đình (Hà Nội)',
                 'distance_km' => 75.0,
                 'duration_minutes' => 90,
                 'base_price' => 100000,
                 'status' => 1,
             ],
             [
-                'origin' => 'Hòa Bình',
-                'destination' => 'Hà Nội (Yên Nghĩa)',
+                'origin' => 'Bến xe Hòa Bình',
+                'destination' => 'Bến xe Yên Nghĩa (Hà Nội)',
                 'distance_km' => 60.0,
                 'duration_minutes' => 75,
                 'base_price' => 80000,
                 'status' => 1,
             ],
             [
-                'origin' => 'Hòa Bình',
-                'destination' => 'Hà Nội (Giáp Bát)',
+                'origin' => 'Bến xe Hòa Bình',
+                'destination' => 'Bến xe Giáp Bát (Hà Nội)',
                 'distance_km' => 80.0,
                 'duration_minutes' => 100,
                 'base_price' => 90000,
                 'status' => 1,
             ],
             [
-                'origin' => 'Hòa Bình',
-                'destination' => 'Hải Phòng (Vĩnh Niệm)',
+                'origin' => 'Bến xe Hòa Bình',
+                'destination' => 'Bến xe Vĩnh Niệm (Hải Phòng)',
                 'distance_km' => 180.0,
                 'duration_minutes' => 210,
                 'base_price' => 180000,
                 'status' => 1,
             ],
             [
-                'origin' => 'Hòa Bình',
-                'destination' => 'Nam Định',
+                'origin' => 'Bến xe Hòa Bình',
+                'destination' => 'Bến xe Nam Định',
                 'distance_km' => 120.0,
                 'duration_minutes' => 150,
                 'base_price' => 130000,
                 'status' => 1,
             ],
             [
-                'origin' => 'Hòa Bình',
-                'destination' => 'Ninh Bình',
+                'origin' => 'Bến xe Hòa Bình',
+                'destination' => 'Bến xe Ninh Bình',
                 'distance_km' => 105.0,
                 'duration_minutes' => 130,
                 'base_price' => 120000,
                 'status' => 1,
             ],
             [
-                'origin' => 'Hòa Bình',
-                'destination' => 'Sơn La',
+                'origin' => 'Bến xe Hòa Bình',
+                'destination' => 'Bến xe Sơn La',
                 'distance_km' => 220.0,
                 'duration_minutes' => 270,
                 'base_price' => 220000,
                 'status' => 1,
             ],
             [
-                'origin' => 'Hà Nội (Mỹ Đình)',
-                'destination' => 'Hòa Bình',
+                'origin' => 'Bến xe Mỹ Đình (Hà Nội)',
+                'destination' => 'Bến xe Hòa Bình',
                 'distance_km' => 75.0,
                 'duration_minutes' => 90,
                 'base_price' => 100000,
@@ -93,27 +94,28 @@ class TripSeeder extends Seeder
             );
         }
 
-        // Cập nhật các tuyến cũ có chữ Bến xe cho chuẩn với form tìm kiếm
-        Route::where('origin', 'Bến xe Hòa Bình')->update(['origin' => 'Hòa Bình']);
-
-        // 2. Thêm phương tiện mới nếu chưa có
+        // 2. Thêm phương tiện mới nếu chưa có (đồng bộ theo VehicleTemplateService)
+        $templates = VehicleTemplateService::getTemplates();
         $vehiclesData = [
             [
                 'license_plate' => '28B-015.68',
-                'vehicle_type' => 'Limousine 34 phòng',
-                'total_seats' => 34,
+                'vehicle_type' => 'Xe limosin 9 chỗ',
+                'total_seats' => $templates['Xe limosin 9 chỗ']['total_seats'],
+                'floors' => $templates['Xe limosin 9 chỗ']['floors'],
                 'status' => 1,
             ],
             [
                 'license_plate' => '28B-035.88',
-                'vehicle_type' => 'Giường nằm 40 chỗ',
-                'total_seats' => 40,
+                'vehicle_type' => 'Xe ghế ngồi 29 chỗ',
+                'total_seats' => $templates['Xe ghế ngồi 29 chỗ']['total_seats'],
+                'floors' => $templates['Xe ghế ngồi 29 chỗ']['floors'],
                 'status' => 1,
             ],
             [
                 'license_plate' => '28B-019.22',
-                'vehicle_type' => 'Ghế ngồi 29 chỗ',
-                'total_seats' => 29,
+                'vehicle_type' => 'Xe ghế ngồi 16 chỗ',
+                'total_seats' => $templates['Xe ghế ngồi 16 chỗ']['total_seats'],
+                'floors' => $templates['Xe ghế ngồi 16 chỗ']['floors'],
                 'status' => 1,
             ],
         ];
@@ -126,41 +128,15 @@ class TripSeeder extends Seeder
 
             // Sinh sơ đồ mẫu cho xe nếu chưa có
             if ($vehicle->seatTemplates()->count() === 0) {
-                if ($vehicle->total_seats === 34) {
-                    // Limousine 34 phòng (Tầng 1: 17 phòng, Tầng 2: 17 phòng)
-                    for ($floor = 1; $floor <= 2; $floor++) {
-                        $prefix = $floor === 1 ? 'A' : 'B';
-                        for ($i = 1; $i <= 17; $i++) {
-                            SeatTemplate::create([
-                                'vehicle_id' => $vehicle->id,
-                                'seat_code' => sprintf('%s%02d', $prefix, $i),
-                                'floor' => $floor,
-                                'row_num' => (int) ceil($i / 3),
-                                'col_num' => (($i - 1) % 3) + 1,
-                            ]);
-                        }
-                    }
-                } elseif ($vehicle->total_seats === 40) {
-                    for ($floor = 1; $floor <= 2; $floor++) {
-                        $prefix = $floor === 1 ? 'A' : 'B';
-                        for ($i = 1; $i <= 20; $i++) {
-                            SeatTemplate::create([
-                                'vehicle_id' => $vehicle->id,
-                                'seat_code' => sprintf('%s%02d', $prefix, $i),
-                                'floor' => $floor,
-                                'row_num' => (int) ceil($i / 3),
-                                'col_num' => (($i - 1) % 3) + 1,
-                            ]);
-                        }
-                    }
-                } else {
-                    for ($i = 1; $i <= $vehicle->total_seats; $i++) {
+                $tpl = $templates[$vehicle->vehicle_type] ?? null;
+                if ($tpl && isset($tpl['seats'])) {
+                    foreach ($tpl['seats'] as $s) {
                         SeatTemplate::create([
                             'vehicle_id' => $vehicle->id,
-                            'seat_code' => sprintf('G%02d', $i),
-                            'floor' => 1,
-                            'row_num' => (int) ceil($i / 4),
-                            'col_num' => (($i - 1) % 4) + 1,
+                            'seat_code' => $s['code'],
+                            'floor' => $s['floor'],
+                            'row_num' => $s['row'],
+                            'col_num' => $s['col'],
                         ]);
                     }
                 }

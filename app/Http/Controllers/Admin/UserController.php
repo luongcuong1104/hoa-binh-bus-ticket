@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 class UserController extends Controller
 {
     /**
-     * Danh sách tài khoản người dùng hệ thống (Admin, Staff, Customer).
+     * Danh sách tài khoản nội bộ (chỉ Admin và Staff, ẩn hoàn toàn tài khoản khách hàng).
      */
     public function index(Request $request)
     {
@@ -21,7 +21,7 @@ class UserController extends Controller
         $role = $request->input('role');
         $status = $request->input('status');
 
-        $query = User::withCount('bookings');
+        $query = User::withCount('bookings')->whereIn('role', ['admin', 'staff']);
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -32,7 +32,7 @@ class UserController extends Controller
             });
         }
 
-        if ($role) {
+        if (in_array($role, ['admin', 'staff'], true)) {
             $query->where('role', $role);
         }
 
@@ -40,7 +40,7 @@ class UserController extends Controller
             $query->where('status', (int)$status);
         }
 
-        $users = $query->orderBy('id', 'desc')->paginate(15);
+        $users = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
         return view('admin.employees.index', compact('users', 'search', 'role', 'status'));
     }
@@ -52,41 +52,29 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:100', 'unique:users,email'],
+            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
             'phone' => ['required', 'string', 'max:15', 'regex:/^([0-9\s\-\+\(\)]*)$/', 'unique:users,phone'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['nullable', 'in:admin,staff,customer'],
-            'username' => ['nullable', 'string', 'max:50', 'unique:users,username'],
+            'role' => ['nullable', 'in:admin,staff'],
         ], [
             'full_name.required' => 'Vui lòng nhập họ và tên nhân viên.',
             'full_name.max' => 'Họ và tên không vượt quá 100 ký tự.',
-            'email.required' => 'Vui lòng nhập địa chỉ email.',
-            'email.email' => 'Địa chỉ email không đúng định dạng.',
-            'email.unique' => 'Địa chỉ email này đã tồn tại trên hệ thống.',
+            'username.required' => 'Vui lòng nhập tên đăng nhập.',
+            'username.alpha_dash' => 'Tên đăng nhập chỉ gồm chữ, số, dấu gạch ngang hoặc gạch dưới.',
+            'username.unique' => 'Tên đăng nhập này đã tồn tại trên hệ thống.',
             'phone.required' => 'Vui lòng nhập số điện thoại.',
             'phone.regex' => 'Số điện thoại không đúng định dạng số.',
             'phone.unique' => 'Số điện thoại này đã tồn tại trên hệ thống.',
             'password.required' => 'Vui lòng nhập mật khẩu khởi tạo.',
             'password.min' => 'Mật khẩu phải có độ dài tối thiểu từ 6 ký tự trở lên.',
-            'username.unique' => 'Tên đăng nhập đã tồn tại.',
         ]);
-
-        // Tạo username tự động nếu để trống (từ phần trước @ của email hoặc sđt)
-        $username = !empty($validated['username']) 
-            ? trim($validated['username']) 
-            : explode('@', $validated['email'])[0];
-
-        // Nếu trùng username tự động, thêm hậu tố ngẫu nhiên
-        if (User::where('username', $username)->exists()) {
-            $username = $username . '_' . Str::lower(Str::random(3));
-        }
 
         $role = $validated['role'] ?? 'staff';
 
         $user = new User([
-            'username' => $username,
+            'username' => strtolower(trim($validated['username'])),
             'full_name' => trim($validated['full_name']),
-            'email' => strtolower(trim($validated['email'])),
+            'email' => null,
             'phone' => trim($validated['phone']),
             'password' => Hash::make($validated['password']),
         ]);
@@ -105,17 +93,21 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        if ($user->role === 'customer') {
+            return back()->with('error', 'Không được phép chỉnh sửa tài khoản khách hàng!');
+        }
+
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:100', 'unique:users,email,' . $user->id],
+            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username,' . $user->id],
             'phone' => ['required', 'string', 'max:15', 'regex:/^([0-9\s\-\+\(\)]*)$/', 'unique:users,phone,' . $user->id],
-            'role' => ['required', 'in:admin,staff,customer'],
+            'role' => ['required', 'in:admin,staff'],
             'password' => ['nullable', 'string', 'min:6'],
         ], [
             'full_name.required' => 'Vui lòng nhập họ và tên.',
-            'email.required' => 'Vui lòng nhập địa chỉ email.',
-            'email.email' => 'Địa chỉ email không đúng định dạng.',
-            'email.unique' => 'Email này đã trùng với tài khoản khác trong hệ thống.',
+            'username.required' => 'Vui lòng nhập tên đăng nhập.',
+            'username.alpha_dash' => 'Tên đăng nhập chỉ gồm chữ, số, dấu gạch ngang hoặc gạch dưới.',
+            'username.unique' => 'Tên đăng nhập này đã trùng với tài khoản khác trong hệ thống.',
             'phone.required' => 'Vui lòng nhập số điện thoại.',
             'phone.regex' => 'Số điện thoại không hợp lệ.',
             'phone.unique' => 'Số điện thoại này đã trùng với tài khoản khác trong hệ thống.',
@@ -133,7 +125,8 @@ class UserController extends Controller
 
         $updateData = [
             'full_name' => trim($validated['full_name']),
-            'email' => strtolower(trim($validated['email'])),
+            'username' => strtolower(trim($validated['username'])),
+            'email' => null,
             'phone' => trim($validated['phone']),
         ];
 
@@ -155,6 +148,10 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        if ($user->role === 'customer') {
+            return back()->with('error', 'Không được phép khóa hoặc mở khóa tài khoản khách hàng!');
+        }
+
         // 4a. Không cho phép khóa tài khoản đang đăng nhập
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Không thể tự khóa tài khoản đang đăng nhập!');
@@ -172,6 +169,10 @@ class UserController extends Controller
     public function destroy(Request $request, $id)
     {
         $user = User::withCount('bookings')->findOrFail($id);
+
+        if ($user->role === 'customer') {
+            return back()->with('error', 'Không được phép xóa tài khoản khách hàng!');
+        }
 
         // 4a. Kiểm tra điều kiện: Không được xóa tài khoản đang đăng nhập
         if ($user->id === auth()->id()) {
@@ -194,6 +195,10 @@ class UserController extends Controller
     public function resetPassword(Request $request, $id)
     {
         $user = User::findOrFail($id);
+
+        if ($user->role === 'customer') {
+            return back()->with('error', 'Không được phép đặt lại mật khẩu tài khoản khách hàng!');
+        }
 
         $user->update([
             'password' => Hash::make('123456'),

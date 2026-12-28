@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response) {
             if ($response->getStatusCode() === 419) {
+                if (request()->is('logout')) {
+                    return redirect()->route('login')->with('info', 'Phiên đăng nhập đã được làm mới.');
+                }
+
                 return back()->with('warning', 'Phiên đã làm mới, vui lòng thử lại!');
             }
 

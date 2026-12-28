@@ -19,7 +19,7 @@
             <div class="flex items-center {{ $num < 4 ? 'flex-1' : '' }}">
                 <div class="flex items-center gap-2 flex-shrink-0">
                     <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-black transition-all
-                        {{ $isCompleted ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/30' : ($isCurrent ? 'bg-blue-600 text-white ring-4 ring-blue-100 dark:ring-blue-900/50 shadow-md shadow-blue-500/25' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700') }}">
+                        {{ $isCompleted ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/30' : ($isCurrent ? 'bg-[#DFD9C8] text-[#5C4632] ring-4 ring-[#F3F0E6] shadow-md' : 'bg-[#F9F8F4] text-slate-400 border border-[#DFD9C8]') }}">
                         @if($isCompleted)
                             <i class="fa-solid fa-check text-[11px]"></i>
                         @else
@@ -27,7 +27,7 @@
                         @endif
                     </div>
                     <span class="text-xs font-bold hidden sm:inline
-                        {{ $isCompleted ? 'text-emerald-600 dark:text-emerald-400' : ($isCurrent ? 'text-blue-700 dark:text-blue-400' : 'text-slate-400') }}">
+                        {{ $isCompleted ? 'text-emerald-600' : ($isCurrent ? 'text-[#5C4632]' : 'text-slate-400') }}">
                         {{ $step['label'] }}
                     </span>
                 </div>

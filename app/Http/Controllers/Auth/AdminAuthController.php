@@ -16,7 +16,7 @@ class AdminAuthController extends Controller
      */
     public function showLoginForm()
     {
-        if (Auth::check()) {
+        if (Auth::check() && in_array(Auth::user()->role, ['admin', 'staff'], true)) {
             return $this->redirectInternal(Auth::user());
         }
 
@@ -85,7 +85,7 @@ class AdminAuthController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         }
         if ($user->role === 'staff') {
-            return redirect()->intended(route('admin.bookings'));
+            return redirect()->intended(route('admin.counter.index'));
         }
 
         return redirect()->intended(route('home'));

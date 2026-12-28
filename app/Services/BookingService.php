@@ -12,21 +12,70 @@ use Illuminate\Support\Str;
 class BookingService
 {
     /**
-     * Tự động giải phóng các ghế đang khóa tạm (locked) nhưng đã hết thời gian giữ chỗ.
+     * Tự động giải phóng các ghế đang khóa tạm (locked) nhưng đã hết thời gian giữ chỗ,
+     * đồng thời đồng bộ đơn `pending` quá hạn sang `expired` và vé `pending` tương ứng sang `cancelled`.
      */
     public function releaseExpiredLockedSeats(?int $tripId = null): int
     {
-        $query = TripSeat::where('status', 'locked')
-            ->where('locked_until', '<', Carbon::now());
+        $now = Carbon::now();
 
-        if ($tripId !== null) {
-            $query->where('trip_id', $tripId);
-        }
+        return DB::transaction(function () use ($tripId, $now) {
+            $seatQuery = TripSeat::where('status', TripSeat::STATUS_LOCKED)
+                ->where('locked_until', '<', $now);
 
-        return $query->update([
-            'status' => 'available',
-            'locked_until' => null,
-        ]);
+            if ($tripId !== null) {
+                $seatQuery->where('trip_id', $tripId);
+            }
+
+            $expiredSeatIds = $seatQuery->pluck('id');
+
+            $releasedCount = 0;
+            if ($expiredSeatIds->isNotEmpty()) {
+                $releasedCount = TripSeat::whereIn('id', $expiredSeatIds)->update([
+                    'status' => TripSeat::STATUS_AVAILABLE,
+                    'locked_until' => null,
+                ]);
+
+                Ticket::whereIn('trip_seat_id', $expiredSeatIds)
+                    ->where('status', Ticket::STATUS_PENDING)
+                    ->update(['status' => Ticket::STATUS_CANCELLED]);
+            }
+
+            $expiredBookingQuery = Booking::where('payment_status', Booking::STATUS_PENDING)
+                ->whereNotNull('expired_at')
+                ->where('expired_at', '<', $now);
+
+            if ($tripId !== null) {
+                $expiredBookingQuery->where('trip_id', $tripId);
+            }
+
+            $expiredBookingIds = $expiredBookingQuery->pluck('id');
+
+            if ($expiredBookingIds->isNotEmpty()) {
+                Booking::whereIn('id', $expiredBookingIds)
+                    ->update(['payment_status' => Booking::STATUS_EXPIRED]);
+
+                Ticket::whereIn('booking_id', $expiredBookingIds)
+                    ->where('status', Ticket::STATUS_PENDING)
+                    ->update(['status' => Ticket::STATUS_CANCELLED]);
+
+                $seatIdsFromExpiredBookings = Ticket::whereIn('booking_id', $expiredBookingIds)
+                    ->pluck('trip_seat_id')
+                    ->filter()
+                    ->unique();
+
+                if ($seatIdsFromExpiredBookings->isNotEmpty()) {
+                    TripSeat::whereIn('id', $seatIdsFromExpiredBookings)
+                        ->where('status', TripSeat::STATUS_LOCKED)
+                        ->update([
+                            'status' => TripSeat::STATUS_AVAILABLE,
+                            'locked_until' => null,
+                        ]);
+                }
+            }
+
+            return $releasedCount;
+        });
     }
 
     /**

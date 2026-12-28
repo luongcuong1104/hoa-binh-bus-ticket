@@ -14,41 +14,41 @@
     }
 }">
 
-    <!-- BỘ LỌC THỜI GIAN & TUYẾN ĐƯỜNG (Tinh giản gọn gàng) -->
-    <form method="GET" action="{{ route('admin.dashboard') }}" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm space-y-3 text-xs">
+    <!-- BỘ LỌC THỜI GIAN & TUYẾN ĐƯỜNG -->
+    <form method="GET" action="{{ route('admin.dashboard') }}" class="bg-white rounded-2xl border border-[#DFD9C8] p-3.5 sm:p-4 shadow-2xs space-y-3 text-xs">
         <input type="hidden" name="period_type" :value="periodType">
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
-                <button type="button" @click="periodType = 'day'"
-                        :class="periodType === 'day' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+            <div class="inline-flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-[#DFD9C8]">
+                <button type="button" data-seat-btn @click="periodType = 'day'"
+                        :class="periodType === 'day' ? 'bg-[#DFD9C8] text-[#5C4632] font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
                         class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer">Ngày</button>
-                <button type="button" @click="periodType = 'month'"
-                        :class="periodType === 'month' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+                <button type="button" data-seat-btn @click="periodType = 'month'"
+                        :class="periodType === 'month' ? 'bg-[#DFD9C8] text-[#5C4632] font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
                         class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer">Tháng</button>
-                <button type="button" @click="periodType = 'year'"
-                        :class="periodType === 'year' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+                <button type="button" data-seat-btn @click="periodType = 'year'"
+                        :class="periodType === 'year' ? 'bg-[#DFD9C8] text-[#5C4632] font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
                         class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer">Năm</button>
-                <button type="button" @click="periodType = 'custom'"
-                        :class="periodType === 'custom' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+                <button type="button" data-seat-btn @click="periodType = 'custom'"
+                        :class="periodType === 'custom' ? 'bg-[#DFD9C8] text-[#5C4632] font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-semibold'"
                         class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer">Tùy chọn</button>
             </div>
 
-            <span class="text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1 rounded-lg">
+            <span class="text-[11px] font-bold text-[#5C4632] bg-[#F9F8F4] border border-[#DFD9C8] px-3 py-1 rounded-lg">
                 {{ $filterTitle }}
             </span>
         </div>
 
         <div class="flex flex-wrap items-end gap-3">
             <div x-show="periodType === 'day'" class="w-full sm:w-44">
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Chọn ngày</label>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Chọn ngày</label>
                 <input type="date" name="date" value="{{ $selectedDate ?? date('Y-m-d') }}"
-                       class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-orange-500 font-semibold">
+                       class="w-full h-10 bg-white border border-sky-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 font-semibold">
             </div>
 
             <div x-show="periodType === 'month'" class="w-full sm:w-44">
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Chọn tháng</label>
-                <select name="month" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-orange-500 font-semibold">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Chọn tháng</label>
+                <select name="month" class="w-full h-10 bg-white border border-sky-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 font-semibold">
                     @php
                         $currentYear = Carbon\Carbon::now()->year;
                         $selectedMonthVal = $selectedMonth ?? date('Y-m');
@@ -67,7 +67,7 @@
 
             <div x-show="periodType === 'year'" class="w-full sm:w-36">
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Chọn năm</label>
-                <select name="year" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-orange-500 font-semibold">
+                <select name="year" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 font-semibold">
                     @for($y = Carbon\Carbon::now()->year; $y >= Carbon\Carbon::now()->year - 4; $y--)
                         <option value="{{ $y }}" {{ ($selectedYear ?? date('Y')) == $y ? 'selected' : '' }}>Năm {{ $y }}</option>
                     @endfor
@@ -78,18 +78,18 @@
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Từ ngày</label>
                     <input type="date" name="from_date" value="{{ $fromDate ?? '' }}"
-                           class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-orange-500 font-semibold">
+                           class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 font-semibold">
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Đến ngày</label>
                     <input type="date" name="to_date" value="{{ $toDate ?? '' }}"
-                           class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-orange-500 font-semibold">
+                           class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 font-semibold">
                 </div>
             </div>
 
             <div class="w-full sm:w-80">
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Tuyến đường</label>
-                <select name="route_id" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-orange-500 font-semibold">
+                <select name="route_id" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-[13px] leading-normal text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 font-semibold">
                     <option value="">Tất cả tuyến đường</option>
                     @foreach($routes as $r)
                         <option value="{{ $r->id }}" {{ ($routeId ?? '') == $r->id ? 'selected' : '' }}>{{ $r->origin }} ➔ {{ $r->destination }}</option>
@@ -101,72 +101,42 @@
                 <a href="{{ route('admin.dashboard') }}" class="h-10 w-10 flex-shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 flex items-center justify-center" title="Đặt lại" aria-label="Đặt lại bộ lọc">
                     <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                 </a>
-                <button type="submit" class="h-10 px-5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-[13px] font-bold whitespace-nowrap shadow-sm cursor-pointer">
+                <button type="submit" class="h-10 px-5 rounded-xl btn-sky-pink text-[13px] font-bold whitespace-nowrap shadow-sm cursor-pointer">
                     <i class="fa-solid fa-filter mr-1" aria-hidden="true"></i> Lọc
                 </button>
             </div>
         </div>
     </form>
 
-    {{-- 4 Thẻ chỉ số tổng quan hệ thống --}}
-    <div class="max-w-5xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2.5">
+    {{-- 2 Thẻ chỉ số thống kê theo kỳ lọc --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#DFD9C8] shadow-2xs flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide truncate">Doanh thu trong kỳ</span>
-                <div class="text-xl font-black text-slate-900 mt-0.5 leading-tight">
-                    {{ number_format($totalPeriodRevenue) }} <small class="text-[11px] font-semibold text-slate-500">đ</small>
+                <span class="block text-xs font-bold text-slate-500 uppercase tracking-wide truncate">Tổng doanh thu</span>
+                <div class="text-2xl font-black text-slate-900 mt-1 leading-tight font-mono">
+                    {{ number_format($totalPeriodRevenue) }} <small class="text-xs font-semibold text-slate-500 font-sans">đ</small>
                 </div>
-                <span class="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1 truncate">
-                    <i class="fa-regular fa-calendar text-[10px]"></i> {{ $filterTitle }}
+                <span class="text-xs text-emerald-600 font-semibold mt-1.5 flex items-center gap-1.5 truncate">
+                    <i class="fa-regular fa-calendar text-[11px]"></i> {{ $filterTitle }}
                 </span>
             </div>
-            <span class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg flex-shrink-0">
+            <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl flex-shrink-0">
                 <i class="fa-solid fa-sack-dollar"></i>
             </span>
         </div>
 
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2.5">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#DFD9C8] shadow-2xs flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide truncate">Số vé đã thanh toán</span>
-                <div class="text-xl font-black text-slate-900 mt-0.5 leading-tight">
-                    {{ $totalTicketsSold }} <small class="text-[11px] font-semibold text-slate-500">vé</small>
+                <span class="block text-xs font-bold text-slate-500 uppercase tracking-wide truncate">Số vé đã thanh toán</span>
+                <div class="text-2xl font-black text-slate-900 mt-1 leading-tight font-mono">
+                    {{ $totalTicketsSold }} <small class="text-xs font-semibold text-slate-500 font-sans">vé</small>
                 </div>
-                <span class="text-[11px] text-blue-600 font-semibold mt-1 flex items-center gap-1 truncate">
-                    <i class="fa-solid fa-receipt text-[10px]"></i> {{ $totalPeriodBookings }} đơn đặt vé
+                <span class="text-xs text-[#5C4632] font-semibold mt-1.5 flex items-center gap-1.5 truncate">
+                    <i class="fa-solid fa-receipt text-[11px]"></i> {{ $totalPeriodBookings }} đơn đặt vé
                 </span>
             </div>
-            <span class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg flex-shrink-0">
+            <span class="w-12 h-12 rounded-2xl bg-[#F3F0E6] text-[#5C4632] border border-[#DFD9C8] flex items-center justify-center text-xl flex-shrink-0">
                 <i class="fa-solid fa-ticket"></i>
-            </span>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2.5">
-            <div class="min-w-0">
-                <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide truncate">Doanh thu hôm nay</span>
-                <div class="text-xl font-black text-slate-900 mt-0.5 leading-tight">
-                    {{ number_format($overallStats['today_revenue']) }} <small class="text-[11px] font-semibold text-slate-500">đ</small>
-                </div>
-                <span class="text-[11px] text-orange-600 font-semibold mt-1 flex items-center gap-1 truncate">
-                    <i class="fa-solid fa-bolt text-[10px]"></i> {{ $overallStats['today_bookings'] }} đơn hôm nay
-                </span>
-            </div>
-            <span class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg flex-shrink-0">
-                <i class="fa-solid fa-coins"></i>
-            </span>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2.5">
-            <div class="min-w-0">
-                <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide truncate">Tổng doanh thu lũy kế</span>
-                <div class="text-xl font-black text-slate-900 mt-0.5 leading-tight">
-                    {{ number_format($overallStats['total_revenue']) }} <small class="text-[11px] font-semibold text-slate-500">đ</small>
-                </div>
-                <span class="text-[11px] text-indigo-600 font-semibold mt-1 flex items-center gap-1 truncate">
-                    <i class="fa-solid fa-route text-[10px]"></i> {{ $overallStats['total_routes'] }} tuyến đường
-                </span>
-            </div>
-            <span class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg flex-shrink-0">
-                <i class="fa-solid fa-chart-line"></i>
             </span>
         </div>
     </div>
@@ -177,10 +147,10 @@
         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-chart-column text-orange-600"></i>
+                    <i class="fa-solid fa-chart-column text-sky-600"></i>
                     <span>Biểu đồ doanh thu ({{ $filterTitle }})</span>
                 </h3>
-                <span class="text-xs font-black text-orange-700 bg-orange-50 px-3 py-1 rounded-lg border border-orange-200">
+                <span class="text-xs font-black text-sky-700 bg-sky-50 px-3 py-1 rounded-lg border border-sky-200">
                     Tổng: {{ number_format($totalPeriodRevenue) }} đ
                 </span>
             </div>
@@ -198,10 +168,6 @@
                         const labels = @json($chartLabels);
                         const values = @json($chartData);
 
-                        const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
-                        gradient.addColorStop(0, '#ea580c');
-                        gradient.addColorStop(1, '#fb923c');
-
                         new Chart(ctx, {
                             type: 'bar',
                             data: {
@@ -209,8 +175,8 @@
                                 datasets: [{
                                     label: 'Doanh thu',
                                     data: values,
-                                    backgroundColor: values.map(v => v > 0 ? gradient : 'rgba(226, 232, 240, 0.5)'),
-                                    hoverBackgroundColor: '#c2410c',
+                                    backgroundColor: values.map(v => v > 0 ? '#8C6D4F' : '#e2e8f0'),
+                                    hoverBackgroundColor: '#5C4632',
                                     borderRadius: 6,
                                     borderSkipped: false,
                                     maxBarThickness: 32,
@@ -226,9 +192,9 @@
                                 plugins: {
                                     legend: { display: false },
                                     tooltip: {
-                                        backgroundColor: '#0f172a',
-                                        titleColor: '#f8fafc',
-                                        bodyColor: '#fed7aa',
+                                        backgroundColor: '#1E293B',
+                                        titleColor: '#F9F8F4',
+                                        bodyColor: '#F3F0E6',
                                         titleFont: { size: 12, weight: 'bold', family: 'Plus Jakarta Sans, sans-serif' },
                                         bodyFont: { size: 13, weight: 'bold', family: 'Plus Jakarta Sans, sans-serif' },
                                         padding: 10,
@@ -279,7 +245,7 @@
                 </script>
             @else
                 <div class="py-14 text-center">
-                    <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-3 text-2xl">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
                     </div>
                     <div class="text-base font-black text-slate-800">Doanh thu: 0 đ</div>
@@ -322,27 +288,27 @@
     </div>
 
     <!-- DANH SÁCH CHI TIẾT CÁC GIAO DỊCH VÉ ĐÃ THANH TOÁN (Bước 5 & Bước 6) -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+    <div class="bg-white rounded-2xl border border-[#DFD9C8] shadow-2xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[#DFD9C8] flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background-color: #E7E2D2;">
             <div>
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-list-check text-blue-600"></i>
+                <h3 class="text-sm font-black text-[#5C4632] uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-[#5C4632]"></i>
                     <span>Chi tiết danh sách vé đã thanh toán thuộc kỳ thống kê</span>
                 </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Hiển thị các giao dịch hoàn tất thanh toán trong mốc {{ $filterTitle }}</p>
+                <p class="text-[11px] text-slate-600 mt-0.5">Hiển thị các giao dịch hoàn tất thanh toán trong mốc {{ $filterTitle }}</p>
             </div>
 
             <div class="flex items-center gap-2 text-xs">
-                <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                <span class="px-3 py-1 rounded-xl bg-white text-[#5C4632] border border-[#DFD9C8] font-bold">
                     Tổng: {{ $periodBookings->count() }} đơn
                 </span>
-                <span class="px-3 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-bold">
+                <span class="px-3 py-1 rounded-xl bg-white text-[#5C4632] border border-[#DFD9C8] font-bold">
                     {{ $totalTicketsSold }} vé
                 </span>
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="p-4 overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="text-slate-500 bg-slate-50/80 border-b border-slate-200 uppercase tracking-wider text-[11px]">
@@ -369,7 +335,9 @@
                                 'license_plate' => $b->trip?->vehicle?->license_plate ?? 'N/A',
                                 'vehicle_type' => $b->trip?->vehicle?->vehicle_type ?? 'N/A',
                                 'total_amount' => (float)$b->total_amount,
-                                'payment_method' => $b->payment_method === 'online' ? 'Thanh toán trực tuyến' : 'Thanh toán tại quầy',
+                                'payment_method' => $b->payment_method === 'online' ? 'Thanh toán trực tuyến' : ($b->payment_method === 'transfer' ? 'Chuyển khoản tại quầy' : 'Thanh toán tại quầy'),
+                                'is_counter' => $b->isCounterBooking(),
+                                'counter_staff' => $b->isCounterBooking() ? $b->counterStaffDisplay() : null,
                                 'tickets' => $b->tickets->map(fn($t) => [
                                     'ticket_code' => $t->ticket_code,
                                     'seat_code' => $t->tripSeat?->seat_code ?? 'G',
@@ -477,6 +445,12 @@
                             <span class="text-slate-400 block text-[10px]">Phương thức:</span>
                             <span class="font-semibold text-emerald-700" x-text="selectedBooking.payment_method"></span>
                         </div>
+                        <template x-if="selectedBooking.is_counter">
+                            <div class="col-span-2 pt-1.5 border-t border-[#DFD9C8]">
+                                <span class="text-slate-400 block text-[10px]">Nhân viên bán vé (Tại quầy):</span>
+                                <span class="font-extrabold text-[#5C4632]" x-text="selectedBooking.counter_staff"></span>
+                            </div>
+                        </template>
                     </div>
 
                     <!-- Danh sách từng vé con -->
@@ -490,7 +464,7 @@
                             <template x-for="t in selectedBooking.tickets" :key="t.ticket_code">
                                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 font-mono font-bold flex items-center justify-center text-xs" x-text="t.seat_code"></span>
+                                        <span class="w-8 h-8 rounded-lg bg-[#DFD9C8] text-[#5C4632] font-mono font-bold flex items-center justify-center text-xs" x-text="t.seat_code"></span>
                                         <div>
                                             <span class="font-mono font-bold text-slate-800 block text-xs" x-text="t.ticket_code"></span>
                                             <span class="text-[10px] text-emerald-600 font-semibold">Vé điện tử hợp lệ</span>

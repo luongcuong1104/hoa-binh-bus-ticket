@@ -1,16 +1,402 @@
+@import 'flatpickr/dist/flatpickr.min.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer components {
-    /* Tạo viền đen nhẹ (slate-900/32%) cho các khung hiển thị nội dung để tách khối nổi bật */
-    html:not(.dark) :is(div, section, article, aside, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl):is(.border, .border-2):is([class*="border-slate-100"], [class*="border-slate-200"], [class*="border-slate-300"], [class*="border-gray-200"]) {
-        border-color: rgba(15, 23, 42, 0.32) !important;
-        box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08);
+@layer base {
+    :root {
+        --theme-bg: #F9F8F4;
+        --theme-btn: #F3F0E6;
+        --theme-btn-hover: #E7E2D2;
+        --theme-btn-border: #DFD9C8;
+        --theme-btn-text: #1E293B;
+        --theme-sky-deep: #5C4632;
+        --theme-sky-mid: #8C6D4F;
+        --theme-sky-soft: #DFD9C8;
+        --theme-sky-tint: #F9F8F4;
     }
 
-    /* Chế độ tối: giữ viền sáng nhẹ để phân tách khung rõ ràng trên nền tối */
-    html.dark :is(div, section, article, aside, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl):is(.border, .border-2) {
-        border-color: rgba(148, 163, 184, 0.35) !important;
+    input[type="radio"],
+    input[type="checkbox"] {
+        accent-color: #5C4632;
     }
+    html:not(.dark) :is(input[type="radio"], input[type="checkbox"]):checked {
+        background-color: #5C4632 !important;
+        border-color: #5C4632 !important;
+    }
+}
+
+@layer components {
+    .btn-sky,
+    .btn-sky-pink {
+        background-color: var(--theme-btn) !important;
+        color: var(--theme-btn-text) !important;
+        border: 1px solid var(--theme-btn-border) !important;
+        box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08);
+        transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-sky:hover,
+    .btn-sky-pink:hover {
+        background-color: var(--theme-btn-hover) !important;
+        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.14);
+    }
+    .btn-sky:active,
+    .btn-sky-pink:active {
+        transform: scale(0.97);
+    }
+    .btn-sky:disabled,
+    .btn-sky-pink:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+    .modal-header-sky,
+    .modal-header-sky-pink {
+        background-color: var(--theme-btn);
+        border-bottom: 1px solid var(--theme-btn-border);
+        color: #0f172a;
+    }
+
+    /* Đồng bộ nền khung bao/thanh lọc/badge nhạt sang #F9F8F4 hoặc #F3F0E6 */
+    html:not(.dark) :is(div, section, article, aside, form, span, label, p, li, td, th):is([class*="bg-sky-50"], [class*="bg-blue-50"], [class*="bg-indigo-50"], [class*="bg-cyan-50"], [class*="bg-slate-50"]):not([data-seat-btn]) {
+        background-color: var(--theme-bg) !important;
+    }
+    html:not(.dark) :is(div, section, article, aside, form):is(.bg-sky-200, [class*="bg-sky-100"], [class*="bg-blue-100"], [class*="bg-indigo-100"], [class*="bg-cyan-100"]):is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+        background-color: var(--theme-bg) !important;
+    }
+    html:not(.dark) :is(span, label, p, li, td, th, div:not(.rounded-xl):not(.rounded-2xl):not(.rounded-3xl)):is([class*="bg-sky-100"], [class*="bg-blue-100"], [class*="bg-indigo-100"], [class*="bg-cyan-100"]) {
+        background-color: var(--theme-btn) !important;
+        color: #5C4632 !important;
+        border-color: var(--theme-btn-border) !important;
+    }
+
+    /* Đồng bộ mọi badge / thẻ đang dùng nền xanh đậm (bg-sky-500..900, bg-blue-500..900, bg-indigo-500..900) sang #DFD9C8 chữ nâu #5C4632 */
+    html:not(.dark) :is(span, div, label, p, li, td, th):is(.bg-sky-500, .bg-sky-600, .bg-sky-700, .bg-sky-800, .bg-sky-900, .bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-blue-800, .bg-blue-900, .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-indigo-800, .bg-cyan-600, .bg-cyan-700):not([data-seat-btn]) {
+        background-color: #DFD9C8 !important;
+        color: #5C4632 !important;
+        border-color: #DFD9C8 !important;
+    }
+
+    /* Thanh tiêu đề bảng / thẻ dùng bg-sky-200 chuyển sang #F3F0E6 */
+    html:not(.dark) :is(div, thead, tr).bg-sky-200:not(.rounded-xl):not(.rounded-2xl):not(.rounded-3xl) {
+        background-color: var(--theme-btn) !important;
+        border-color: var(--theme-btn-border) !important;
+    }
+
+    /* Đổi toàn bộ text & icon màu xanh da trời/xanh dương/indigo sang nâu đậm #5C4632 */
+    html:not(.dark) :is([class*="text-sky-"], [class*="text-blue-"], [class*="text-indigo-"], [class*="text-cyan-"]):not([data-seat-btn]):not([data-seat-btn] *):not(button):not(.btn-sky):not(.btn-sky-pink):not([class*="bg-[#F3F0E6]"]) {
+        color: #5C4632 !important;
+    }
+
+    /* Đổi toàn bộ viền & ring màu xanh da trời/xanh dương/indigo sang tông ấm #DFD9C8 / nâu #5C4632 */
+    html:not(.dark) :is([class*="border-sky-"], [class*="border-blue-"], [class*="border-indigo-"], [class*="border-cyan-"]):not([data-seat-btn]) {
+        border-color: #DFD9C8 !important;
+    }
+    html:not(.dark) :is([class*="ring-sky-"], [class*="ring-blue-"], [class*="ring-indigo-"], [class*="ring-cyan-"]):not([data-seat-btn]) {
+        --tw-ring-color: rgba(92, 70, 50, 0.22) !important;
+    }
+    html:not(.dark) :is(input, select, textarea, button):is([class*="focus:ring-sky-"], [class*="focus:ring-blue-"], [class*="focus:ring-indigo-"]):focus {
+        --tw-ring-color: rgba(92, 70, 50, 0.25) !important;
+        border-color: #8C7355 !important;
+    }
+
+    /* Đồng bộ hover xanh dương còn sót lại trên dropdown / hàng / liên kết */
+    html:not(.dark) :is([class*="hover:bg-sky-"], [class*="hover:bg-blue-"], [class*="hover:bg-indigo-"]):not([data-seat-btn]):hover {
+        background-color: var(--theme-btn) !important;
+        color: #5C4632 !important;
+    }
+    html:not(.dark) button.text-left:is([class*="bg-sky-100"], [class*="bg-blue-100"]) {
+        background-color: var(--theme-btn) !important;
+        color: #5C4632 !important;
+        border-color: var(--theme-btn-border) !important;
+    }
+
+    /* Đồng bộ toàn bộ nút bấm hành động sang #F3F0E6 chữ đậm #1E293B */
+    html:not(.dark) :is(button:not([data-seat-btn]):not([aria-expanded]):not(.text-left):not(.bg-transparent):not([class*="inset-y-0"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]):not([class*="bg-teal-"]), a:is(.btn-sky, .btn-sky-pink, .bg-sky-600, .bg-sky-700, .bg-blue-600, .bg-blue-700, .bg-indigo-600, .bg-indigo-700, .bg-slate-900, .bg-sky-100, .bg-sky-50, .bg-blue-50, .bg-blue-100, [class*="hover:bg-sky-"], [class*="hover:bg-blue-"]):is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full):not(.nav-rail-item)) {
+        background-color: var(--theme-btn) !important;
+        color: var(--theme-btn-text) !important;
+        border: 1px solid var(--theme-btn-border) !important;
+        box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.08) !important;
+    }
+    html:not(.dark) :is(button:not([data-seat-btn]):not([aria-expanded]):not(.text-left):not(.bg-transparent):not([class*="inset-y-0"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]):not([class*="bg-teal-"]), a:is(.btn-sky, .btn-sky-pink, .bg-sky-600, .bg-sky-700, .bg-blue-600, .bg-blue-700, .bg-indigo-600, .bg-indigo-700, .bg-slate-900, .bg-sky-100, .bg-sky-50, .bg-blue-50, .bg-blue-100, [class*="hover:bg-sky-"], [class*="hover:bg-blue-"]):is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full):not(.nav-rail-item)):hover {
+        background-color: var(--theme-btn-hover) !important;
+    }
+
+    /* Chuyển toàn bộ thẻ khung nội dung sang phong cách viền đổ bóng mềm hiện đại */
+    html:not(.dark) :is(div, section, article, aside, form):is(.rounded-xl, .rounded-2xl, .rounded-3xl):is(.border, .border-2):not(.border-dashed):not([class*="ring-2"]):is(.bg-white, [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-sky-200"], [class*="bg-slate-50"]) {
+        border-width: 1px !important;
+        border-color: rgba(226, 232, 240, 0.65) !important;
+        box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.08), 0 3px 10px -2px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    /* Chế độ tối: giữ đổ bóng và viền sáng nhẹ để phân tách khung rõ ràng trên nền tối */
+    html.dark :is(div, section, article, aside, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl):is(.border, .border-2) {
+        border-color: rgba(148, 163, 184, 0.25) !important;
+        box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.35) !important;
+    }
+}
+
+/* =========================================================
+ * Custom Sky Blue & White Theme cho Flatpickr Date/Time Picker
+ * ========================================================= */
+.flatpickr-calendar {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    border-radius: 16px !important;
+    border: 1px solid #DFD9C8 !important;
+    box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.14), 0 8px 20px -8px rgba(15, 23, 42, 0.08) !important;
+    background: #ffffff !important;
+    z-index: 99999 !important;
+    overflow: hidden !important;
+}
+.flatpickr-calendar::before,
+.flatpickr-calendar::after {
+    display: none !important;
+}
+.flatpickr-months {
+    background-color: #F3F0E6 !important;
+    padding: 6px 4px !important;
+    margin-bottom: 4px !important;
+    align-items: center !important;
+}
+.flatpickr-months .flatpickr-month {
+    color: #0f172a !important;
+    fill: #0f172a !important;
+    height: 32px !important;
+}
+.flatpickr-current-month {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    padding-top: 4px !important;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    background: transparent !important;
+    border-radius: 6px !important;
+}
+.flatpickr-current-month input.cur-year {
+    font-weight: 800 !important;
+    color: #0f172a !important;
+}
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+    color: #1E293B !important;
+    fill: #1E293B !important;
+    border-radius: 8px !important;
+    padding: 6px !important;
+    top: 6px !important;
+}
+.flatpickr-months .flatpickr-prev-month:hover,
+.flatpickr-months .flatpickr-next-month:hover {
+    background: rgba(255, 255, 255, 0.85) !important;
+    color: #0F172A !important;
+}
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+    fill: #0F172A !important;
+}
+.flatpickr-weekdays {
+    margin-bottom: 4px !important;
+}
+span.flatpickr-weekday {
+    color: #334155 !important;
+    font-weight: 800 !important;
+    font-size: 12px !important;
+}
+.flatpickr-day {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: #1e293b !important;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
+}
+.flatpickr-day:hover {
+    background: #F9F8F4 !important;
+    border-color: #DFD9C8 !important;
+    color: #0F172A !important;
+}
+.flatpickr-day.today {
+    border: 2px solid #DFD9C8 !important;
+    background: #F9F8F4 !important;
+    color: #0F172A !important;
+    font-weight: 800 !important;
+}
+.flatpickr-day.today:hover {
+    background: #F3F0E6 !important;
+    color: #0F172A !important;
+}
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:hover {
+    background-color: #F3F0E6 !important;
+    border-color: #DFD9C8 !important;
+    color: #1E293B !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.14) !important;
+}
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay {
+    color: #cbd5e1 !important;
+}
+.flatpickr-time {
+    border-top: 1px solid #DFD9C8 !important;
+    margin-top: 6px !important;
+    padding-top: 4px !important;
+    background: #F9F8F4 !important;
+    border-radius: 0 0 12px 12px !important;
+}
+.flatpickr-calendar.noCalendar {
+    width: 210px !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time {
+    border-top: none !important;
+    margin-top: 0 !important;
+    padding: 8px 10px !important;
+    background: #ffffff !important;
+    height: auto !important;
+    max-height: none !important;
+    gap: 5px !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper {
+    flex: 0 0 64px !important;
+    height: 34px !important;
+    border: 2px solid #DFD9C8 !important;
+    border-radius: 10px !important;
+    background: #F9F8F4 !important;
+    overflow: hidden !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper:hover,
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper:focus-within {
+    border-color: #8C7355 !important;
+    background: #F3F0E6 !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper input {
+    height: 100% !important;
+    line-height: normal !important;
+    padding: 0 16px 0 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-size: 15px !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper input::selection {
+    background: #5C4632 !important;
+    color: #ffffff !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper span {
+    width: 16px !important;
+    border-left: 1px solid #DFD9C8 !important;
+    background: #F3F0E6 !important;
+    opacity: 1 !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper span.arrowUp {
+    border-bottom: 1px solid #DFD9C8 !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper span:hover {
+    background: #5C4632 !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper span.arrowUp:hover::after {
+    border-bottom-color: #ffffff !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .numInputWrapper span.arrowDown:hover::after {
+    border-top-color: #ffffff !important;
+}
+.flatpickr-calendar.noCalendar .flatpickr-time .flatpickr-time-separator {
+    font-weight: 900 !important;
+    font-size: 16px !important;
+    color: #5C4632 !important;
+    height: 34px !important;
+    line-height: 32px !important;
+}
+.flatpickr-time input.flatpickr-hour,
+.flatpickr-time input.flatpickr-minute {
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    font-size: 16px !important;
+}
+.flatpickr-time input:hover,
+.flatpickr-time input:focus {
+    background: transparent !important;
+}
+
+/* Hiệu ứng dòng chảy nhẹ trên sơ đồ lộ trình */
+@keyframes routeDashFlow {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+.route-dash-flow {
+    animation: routeDashFlow 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .route-dash-flow {
+        animation: none !important;
+    }
+}
+
+/* =========================================================
+ * Nút đóng form / modal (chỉ dấu X, không khung viền, có chuyển động khi hover & nhấn)
+ * ========================================================= */
+html button:has(> i.fa-xmark:only-child),
+html button:has(> i.fa-times:only-child),
+html:not(.dark) button:has(> i.fa-xmark:only-child),
+html:not(.dark) button:has(> i.fa-times:only-child) {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #475569 !important;
+    transition: color 0.15s ease !important;
+}
+
+html button:has(> i.fa-xmark:only-child):hover,
+html button:has(> i.fa-times:only-child):hover,
+html:not(.dark) button:has(> i.fa-xmark:only-child):hover,
+html:not(.dark) button:has(> i.fa-times:only-child):hover {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+}
+
+html button:has(> i.fa-xmark:only-child):active,
+html button:has(> i.fa-times:only-child):active,
+html:not(.dark) button:has(> i.fa-xmark:only-child):active,
+html:not(.dark) button:has(> i.fa-times:only-child):active {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html button:has(> i.fa-xmark:only-child) > i,
+html button:has(> i.fa-times:only-child) > i {
+    display: inline-block;
+    font-size: 1rem;
+    transition: transform 0.14s ease, color 0.15s ease;
+    will-change: transform;
+}
+
+html button:has(> i.fa-xmark:only-child):active > i,
+html button:has(> i.fa-times:only-child):active > i {
+    transform: scale(0.84);
+}
+
+html.dark button:has(> i.fa-xmark:only-child),
+html.dark button:has(> i.fa-times:only-child) {
+    color: #94a3b8 !important;
+}
+
+html.dark button:has(> i.fa-xmark:only-child):hover,
+html.dark button:has(> i.fa-times:only-child):hover {
+    color: #f8fafc !important;
 }

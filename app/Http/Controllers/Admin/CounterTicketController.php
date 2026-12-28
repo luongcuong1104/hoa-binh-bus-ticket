@@ -8,6 +8,7 @@ use App\Models\Route;
 use App\Models\Ticket;
 use App\Models\Trip;
 use App\Models\TripSeat;
+use App\Services\RouteMapService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,9 +24,13 @@ class CounterTicketController extends Controller
      */
     public function index(Request $request)
     {
+        Trip::syncLifecycleStatuses();
+
         $selectedTripId = $request->input('trip_id');
         $date = $request->input('date', date('Y-m-d'));
         $routeId = $request->input('route_id');
+        $origin = $request->input('origin');
+        $destination = $request->input('destination');
 
         // Danh sách chuyến xe khả dụng (chưa xuất bến và chưa hủy) - dùng withCount để giảm tải bộ nhớ
         $tripsQuery = Trip::with(['route', 'vehicle'])
@@ -45,6 +50,14 @@ class CounterTicketController extends Controller
             $tripsQuery->where('route_id', $routeId);
         }
 
+        if ($origin) {
+            $tripsQuery->whereHas('route', fn ($q) => $q->where('origin', 'like', "%{$origin}%"));
+        }
+
+        if ($destination) {
+            $tripsQuery->whereHas('route', fn ($q) => $q->where('destination', 'like', "%{$destination}%"));
+        }
+
         $trips = $tripsQuery->get();
 
         // Chuyến xe được chọn để hiển thị sơ đồ ghế (chỉ nạp danh sách ghế cho chuyến đang chọn và còn mở bán)
@@ -62,9 +75,26 @@ class CounterTicketController extends Controller
         }
 
         $routes = Route::where('status', 1)->orderBy('origin')->get();
+        $origins = $routes->pluck('origin')->unique()->sort()->values();
+        $destinations = $routes->pluck('destination')->unique()->sort()->values();
+
+        $selectedTripMap = $selectedTrip && $selectedTrip->route
+            ? app(RouteMapService::class)->buildTripPayload($selectedTrip)
+            : null;
 
         return response()
-            ->view('admin.counter.index', compact('trips', 'selectedTrip', 'routes', 'date', 'routeId'))
+            ->view('admin.counter.index', compact(
+                'trips',
+                'selectedTrip',
+                'selectedTripMap',
+                'routes',
+                'origins',
+                'destinations',
+                'date',
+                'routeId',
+                'origin',
+                'destination'
+            ))
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
@@ -156,7 +186,7 @@ class CounterTicketController extends Controller
                     'passenger_name' => $passengerName,
                     'passenger_phone' => $passengerPhone,
                     'total_amount' => $totalAmount,
-                    'payment_method' => 'counter',
+                    'payment_method' => $paymentMethodType, // cash hoặc transfer
                     'payment_status' => 'paid', // Bán tại quầy xác nhận thanh toán trực tiếp
                     'booked_by' => 'staff',
                     'expired_at' => null,

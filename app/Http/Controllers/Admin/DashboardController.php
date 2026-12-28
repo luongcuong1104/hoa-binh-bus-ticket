@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Route;
+use App\Models\Ticket;
 use App\Models\Trip;
 use App\Models\Vehicle;
 use Carbon\Carbon;
@@ -26,7 +27,7 @@ class DashboardController extends Controller
         $fromDate = $request->input('from_date');
         $toDate = $request->input('to_date');
 
-        $bookingQuery = Booking::with(['trip.route', 'trip.vehicle', 'tickets.tripSeat'])
+        $bookingQuery = Booking::with(['user', 'trip.route', 'trip.vehicle', 'tickets.tripSeat'])
             ->where('payment_status', 'paid');
 
         if (!empty($routeId)) {
@@ -60,10 +61,16 @@ class DashboardController extends Controller
             $filterTitle = 'Tháng ' . $now->format('m/Y');
         }
 
+        $bookingActiveAmount = fn ($b) => (float) $b->tickets
+            ->where('status', '!=', Ticket::STATUS_CANCELLED)
+            ->sum('price');
+
         $periodBookings = (clone $bookingQuery)->orderBy('id', 'desc')->get();
-        $totalPeriodRevenue = (float) $periodBookings->sum('total_amount');
+        $totalPeriodRevenue = (float) $periodBookings->sum($bookingActiveAmount);
         $totalPeriodBookings = $periodBookings->count();
-        $totalTicketsSold = $periodBookings->sum(fn($b) => $b->tickets->count());
+        $totalTicketsSold = $periodBookings->sum(
+            fn ($b) => $b->tickets->where('status', '!=', Ticket::STATUS_CANCELLED)->count()
+        );
 
         $revenueByRoute = [];
         foreach ($periodBookings as $b) {
@@ -77,9 +84,9 @@ class DashboardController extends Controller
                         'bookings_count' => 0,
                     ];
                 }
-                $revenueByRoute[$rName]['revenue'] += (float) $b->total_amount;
+                $revenueByRoute[$rName]['revenue'] += $bookingActiveAmount($b);
                 $revenueByRoute[$rName]['bookings_count'] += 1;
-                $revenueByRoute[$rName]['tickets_count'] += $b->tickets->count();
+                $revenueByRoute[$rName]['tickets_count'] += $b->tickets->where('status', '!=', Ticket::STATUS_CANCELLED)->count();
             }
         }
         uasort($revenueByRoute, fn($a, $b) => $b['revenue'] <=> $a['revenue']);
@@ -98,7 +105,7 @@ class DashboardController extends Controller
 
                 $dailyRevenue = $periodBookings->filter(function ($b) use ($dateStr) {
                     return $b->trip && $b->trip->departure_time && $b->trip->departure_time->toDateString() === $dateStr;
-                })->sum('total_amount');
+                })->sum($bookingActiveAmount);
 
                 $chartData[] = (float) $dailyRevenue;
             }
@@ -110,7 +117,7 @@ class DashboardController extends Controller
                     return $b->trip && $b->trip->departure_time
                         && (int) $b->trip->departure_time->year === $year
                         && (int) $b->trip->departure_time->month === $m;
-                })->sum('total_amount');
+                })->sum($bookingActiveAmount);
 
                 $chartData[] = (float) $mRevenue;
             }
@@ -124,10 +131,13 @@ class DashboardController extends Controller
         $routes = Route::where('status', 1)->orderBy('origin')->get();
 
         $overallStats = [
-            'total_revenue' => Booking::where('payment_status', 'paid')->sum('total_amount'),
-            'today_revenue' => Booking::where('payment_status', 'paid')
-                ->whereHas('trip', fn($t) => $t->whereDate('departure_time', Carbon::today()))
-                ->sum('total_amount'),
+            'total_revenue' => (float) Ticket::where('status', '!=', Ticket::STATUS_CANCELLED)
+                ->whereHas('booking', fn($q) => $q->where('payment_status', Booking::STATUS_PAID))
+                ->sum('price'),
+            'today_revenue' => (float) Ticket::where('status', '!=', Ticket::STATUS_CANCELLED)
+                ->whereHas('booking', fn($q) => $q->where('payment_status', Booking::STATUS_PAID)
+                    ->whereHas('trip', fn($t) => $t->whereDate('departure_time', Carbon::today())))
+                ->sum('price'),
             'total_bookings' => Booking::count(),
             'today_bookings' => Booking::whereHas('trip', fn($t) => $t->whereDate('departure_time', Carbon::today()))->count(),
             'total_trips' => Trip::count(),

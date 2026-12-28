@@ -41,12 +41,12 @@
     .toastify.toast-type-success { border-color: #6ee7b7 !important; background: #f0fdf4 !important; }
     .toastify.toast-type-error   { border-color: #fda4af !important; background: #fff1f2 !important; }
     .toastify.toast-type-warning { border-color: #fcd34d !important; background: #fffbeb !important; }
-    .toastify.toast-type-info    { border-color: #93c5fd !important; background: #eff6ff !important; }
+    .toastify.toast-type-info    { border-color: #DFD9C8 !important; background: #F9F8F4 !important; }
 
     html.dark .toastify.toast-type-success { background: #064e3b !important; border-color: #10b981 !important; }
     html.dark .toastify.toast-type-error   { background: #4c0519 !important; border-color: #f43f5e !important; }
     html.dark .toastify.toast-type-warning { background: #451a03 !important; border-color: #f59e0b !important; }
-    html.dark .toastify.toast-type-info    { background: #1e3a8a !important; border-color: #3b82f6 !important; }
+    html.dark .toastify.toast-type-info    { background: #3b2d20 !important; border-color: #8C6D4F !important; }
 
     .toastify .toast-close {
         color: #64748b !important;
@@ -107,10 +107,10 @@
         const shortMessage = window.simplifyToastText(message);
 
         let iconHtml = '<i class="fa-solid fa-info"></i>';
-        let iconBg = '#2563eb';
-        let progressColor = '#2563eb';
+        let iconBg = '#5C4632';
+        let progressColor = '#5C4632';
         let toastClass = 'toast-type-info';
-        let textColor = '#1e3a8a';
+        let textColor = '#5C4632';
 
         if (type === 'success') {
             iconHtml = '<i class="fa-solid fa-check"></i>';

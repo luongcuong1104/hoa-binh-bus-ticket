@@ -1,6 +1,6 @@
 <section>
-    <header class="flex items-center gap-3 pb-5 border-b border-slate-100">
-        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base">
+    <header class="flex items-center gap-3 pb-5 border-b border-sky-100">
+        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base">
             <i class="fa-solid fa-address-card"></i>
         </div>
         <div>
@@ -30,11 +30,11 @@
                     Họ và tên <span class="text-rose-500">*</span>
                 </label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400 text-sm">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-sky-500 text-sm">
                         <i class="fa-solid fa-user"></i>
                     </span>
                     <input id="full_name" name="full_name" type="text" value="{{ old('full_name', $user->full_name) }}" required autofocus autocomplete="name"
-                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        class="w-full pl-10 pr-4 py-2.5 bg-white border border-sky-200 rounded-xl text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
                         placeholder="Nhập họ và tên đầy đủ" />
                 </div>
                 <x-input-error class="mt-1.5" :messages="$errors->get('full_name')" />
@@ -46,11 +46,11 @@
                     Số điện thoại <span class="text-rose-500">*</span>
                 </label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400 text-sm">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-sky-500 text-sm">
                         <i class="fa-solid fa-phone"></i>
                     </span>
                     <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" required autocomplete="tel"
-                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        class="w-full pl-10 pr-4 py-2.5 bg-white border border-sky-200 rounded-xl text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
                         placeholder="0912 345 678" />
                 </div>
                 <x-input-error class="mt-1.5" :messages="$errors->get('phone')" />
@@ -79,9 +79,13 @@
                         <i class="fa-solid fa-envelope"></i>
                     </span>
                     <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" autocomplete="username"
-                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        @if($user->email && $user->hasVerifiedEmail()) readonly @endif
+                        class="w-full pl-10 pr-4 py-2.5 {{ ($user->email && $user->hasVerifiedEmail()) ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200' : 'bg-white text-slate-800 border-sky-200 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-transparent' }} border rounded-xl text-sm font-semibold placeholder-slate-400 focus:outline-none transition-all"
                         placeholder="name@example.com" />
                 </div>
+                @if($user->email && $user->hasVerifiedEmail())
+                    <p class="mt-1 text-[11px] text-slate-500">Email đã xác minh, không thể thay đổi để đảm bảo bảo mật tài khoản.</p>
+                @endif
                 <x-input-error class="mt-1.5" :messages="$errors->get('email')" />
             </div>
         </div>
@@ -106,7 +110,7 @@
         @endif
 
         <div class="flex items-center gap-4 pt-2">
-            <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center gap-2">
+            <button type="submit" class="px-5 py-2.5 btn-sky-pink text-white rounded-xl font-bold text-xs shadow-md shadow-sky-500/20 transition-all flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-floppy-disk"></i>
                 <span>Lưu thay đổi</span>
             </button>

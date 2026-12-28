@@ -1,4 +1,5 @@
 <section class="space-y-3">
+    @if(!($hideTrigger ?? false))
     <div class="flex items-center justify-between">
         <span class="text-[11px] text-slate-400">Tùy chọn nâng cao</span>
         
@@ -14,6 +15,7 @@
             <span>Xóa tài khoản</span>
         </button>
     </div>
+    @endif
 
     <!-- Modal xác nhận xóa -->
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>

@@ -10,6 +10,7 @@ use App\Models\Trip;
 use App\Models\TripSeat;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\VehicleTemplateService;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -67,60 +68,57 @@ class DatabaseSeeder extends Seeder
         );
 
         // 3. Tạo Phương tiện xe khách (vehicles)
-        // Xe 1: Ghế ngồi 29 chỗ (1 tầng)
+        $templates = VehicleTemplateService::getTemplates();
+
+        // Xe 1: Xe ghế ngồi 29 chỗ (1 tầng, 28 ghế khách 1..28)
+        $tpl29 = $templates['Xe ghế ngồi 29 chỗ'];
         $vehicle1 = Vehicle::firstOrCreate(
             ['license_plate' => '28B-023.45'],
             [
-                'vehicle_type' => 'Ghế ngồi 29 chỗ',
-                'total_seats' => 29,
-                'floors' => 1,
+                'vehicle_type' => $tpl29['name'],
+                'total_seats' => $tpl29['total_seats'],
+                'floors' => $tpl29['floors'],
                 'status' => 1,
             ]
         );
 
-        // Xe 2: Giường nằm 40 chỗ (2 tầng: tầng 1 20 ghế, tầng 2 20 ghế)
+        // Xe 2: Xe giường nằm 40 chỗ (2 tầng song song: 40 giường A1..C12)
+        $tpl40 = $templates['Xe giường nằm 40 chỗ'];
         $vehicle2 = Vehicle::firstOrCreate(
             ['license_plate' => '28B-088.99'],
             [
-                'vehicle_type' => 'Giường nằm 40 chỗ',
-                'total_seats' => 40,
-                'floors' => 2,
+                'vehicle_type' => $tpl40['name'],
+                'total_seats' => $tpl40['total_seats'],
+                'floors' => $tpl40['floors'],
                 'status' => 1,
             ]
         );
 
-        // 4. Tạo Sơ đồ ghế mẫu (seat_templates)
-        // Ghế mẫu cho xe 1 (29 chỗ)
-        for ($i = 1; $i <= 29; $i++) {
-            $code = sprintf('A%02d', $i);
-            SeatTemplate::firstOrCreate(
-                ['vehicle_id' => $vehicle1->id, 'seat_code' => $code],
-                [
-                    'floor' => 1,
-                    'row_num' => (int) ceil($i / 4),
-                    'col_num' => (($i - 1) % 4) + 1,
-                ]
-            );
+        // 4. Tạo Sơ đồ ghế mẫu (seat_templates) đồng bộ theo VehicleTemplateService
+        if ($vehicle1->seatTemplates()->count() === 0) {
+            foreach ($tpl29['seats'] as $s) {
+                SeatTemplate::firstOrCreate(
+                    ['vehicle_id' => $vehicle1->id, 'seat_code' => $s['code']],
+                    [
+                        'floor' => $s['floor'],
+                        'row_num' => $s['row'],
+                        'col_num' => $s['col'],
+                    ]
+                );
+            }
         }
 
-        // Ghế mẫu cho xe 2 (40 chỗ: Tầng 1 A01-A20, Tầng 2 B01-B20)
-        for ($i = 1; $i <= 20; $i++) {
-            SeatTemplate::firstOrCreate(
-                ['vehicle_id' => $vehicle2->id, 'seat_code' => sprintf('A%02d', $i)],
-                [
-                    'floor' => 1,
-                    'row_num' => (int) ceil($i / 3),
-                    'col_num' => (($i - 1) % 3) + 1,
-                ]
-            );
-            SeatTemplate::firstOrCreate(
-                ['vehicle_id' => $vehicle2->id, 'seat_code' => sprintf('B%02d', $i)],
-                [
-                    'floor' => 2,
-                    'row_num' => (int) ceil($i / 3),
-                    'col_num' => (($i - 1) % 3) + 1,
-                ]
-            );
+        if ($vehicle2->seatTemplates()->count() === 0) {
+            foreach ($tpl40['seats'] as $s) {
+                SeatTemplate::firstOrCreate(
+                    ['vehicle_id' => $vehicle2->id, 'seat_code' => $s['code']],
+                    [
+                        'floor' => $s['floor'],
+                        'row_num' => $s['row'],
+                        'col_num' => $s['col'],
+                    ]
+                );
+            }
         }
 
         // 5. Tạo Chuyến xe (trips) và Ghế chuyến xe (trip_seats)

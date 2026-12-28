@@ -1,10 +1,113 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import flatpickr from 'flatpickr';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn.js';
 
 window.Alpine = Alpine;
 
 Alpine.start();
+
+window.hbGoBack = function (fallbackUrl) {
+    if (window.history.length > 1) {
+        if (document.referrer) {
+            try {
+                if (new URL(document.referrer).origin !== window.location.origin) {
+                    window.location.href = fallbackUrl;
+                    return;
+                }
+            } catch {}
+        }
+        window.history.back();
+        return;
+    }
+    window.location.href = fallbackUrl;
+};
+
+/**
+ * Nâng cấp toàn bộ input[type="date"] & input[type="datetime-local"]
+ * sang Flatpickr giao diện Xanh-Trắng-Hồng, hỗ trợ đồng bộ Alpine x-model.
+ */
+(function initSkyPinkDatePickers() {
+    function enhanceDateInputs() {
+        document.querySelectorAll('input[type="date"], input[type="datetime-local"], input[type="time"]').forEach((el) => {
+            if (el._flatpickr || el.dataset.nativeDate === 'true' || el.dataset.nativeTime === 'true') return;
+
+            const isTimeOnly = el.type === 'time';
+            const isDateTime = el.type === 'datetime-local';
+            const minDate = !isTimeOnly ? (el.getAttribute('min') || null) : null;
+            const maxDate = !isTimeOnly ? (el.getAttribute('max') || null) : null;
+            const initialValue = el.value;
+
+            const fp = flatpickr(el, {
+                locale: Vietnamese,
+                noCalendar: isTimeOnly,
+                enableTime: isDateTime || isTimeOnly,
+                time_24hr: true,
+                minuteIncrement: isTimeOnly ? 5 : 1,
+                dateFormat: isTimeOnly ? 'H:i' : (isDateTime ? 'Y-m-d\\TH:i' : 'Y-m-d'),
+                altInput: true,
+                altFormat: isTimeOnly ? 'H:i' : (isDateTime ? 'H:i • d/m/Y' : 'd/m/Y'),
+                defaultDate: initialValue || null,
+                minDate: minDate,
+                maxDate: maxDate,
+                disableMobile: true,
+                allowInput: false,
+                onChange() {
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                },
+                onReady(_selectedDates, _dateStr, instance) {
+                    if (!instance.calendarContainer) return;
+
+                    if (isTimeOnly) {
+                        const header = document.createElement('div');
+                        header.className = 'flex items-center justify-between px-3 py-2 bg-[#F3F0E6] border-b border-[#DFD9C8] text-[#5C4632] text-xs font-extrabold';
+                        header.innerHTML = '<span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-[#5C4632]"></i><span>Chọn giờ (24h)</span></span><span class="text-[10px] font-bold text-[#5C4632]">HH : MM</span>';
+                        instance.calendarContainer.prepend(header);
+
+                        const footer = document.createElement('div');
+                        footer.className = 'flex justify-end px-3 py-2 border-t border-[#DFD9C8] bg-[#F9F8F4]';
+                        const okBtn = document.createElement('button');
+                        okBtn.type = 'button';
+                        okBtn.textContent = 'Xác nhận';
+                        okBtn.className = 'px-3.5 py-1 rounded-lg bg-[#F3F0E6] hover:bg-[#E7E2D2] text-[#5C4632] border border-[#DFD9C8] text-xs font-bold cursor-pointer';
+                        okBtn.addEventListener('click', () => instance.close());
+                        footer.appendChild(okBtn);
+                        instance.calendarContainer.appendChild(footer);
+                        return;
+                    }
+
+                    if (!isDateTime) return;
+                    const footer = document.createElement('div');
+                    footer.className = 'flex justify-end px-2 pb-1 pt-1.5 border-t border-[#DFD9C8] mt-1';
+                    const okBtn = document.createElement('button');
+                    okBtn.type = 'button';
+                    okBtn.textContent = 'Xác nhận';
+                    okBtn.className = 'px-3 py-1 rounded-lg bg-[#F3F0E6] hover:bg-[#E7E2D2] text-[#5C4632] border border-[#DFD9C8] text-xs font-bold cursor-pointer';
+                    okBtn.addEventListener('click', () => instance.close());
+                    footer.appendChild(okBtn);
+                    instance.calendarContainer.appendChild(footer);
+                },
+            });
+
+            if (fp.altInput) {
+                fp.altInput.style.cursor = 'pointer';
+                if (el.placeholder) {
+                    fp.altInput.placeholder = el.placeholder;
+                } else {
+                    fp.altInput.placeholder = isTimeOnly ? 'Chọn giờ' : (isDateTime ? 'Chọn giờ & ngày' : 'Chọn ngày');
+                }
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enhanceDateInputs);
+    } else {
+        enhanceDateInputs();
+    }
+})();
 
 /**
  * Tăng độ mượt thao tác:
@@ -13,9 +116,33 @@ Alpine.start();
  * 3. Chống bấm đúp (Double-submit guard) kèm trạng thái loading
  */
 (function initSmoothExperience() {
-    const isAdminArea = window.location.pathname.startsWith('/admin');
-    const barColor = isAdminArea ? '#ea580c' : '#2563eb';
     const prefetchedUrls = new Set();
+
+    // Đồng bộ CSRF token giữa các tab đang mở để tránh lỗi 419 khi tab khác đăng nhập/đăng xuất
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    function applyCsrfToken(token) {
+        if (!token) return;
+        if (csrfMeta) csrfMeta.setAttribute('content', token);
+        document.querySelectorAll('input[name="_token"]').forEach((input) => {
+            input.value = token;
+        });
+    }
+    if (csrfMeta && csrfMeta.content) {
+        try {
+            localStorage.setItem('app_csrf_token', csrfMeta.content);
+        } catch {}
+    }
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'app_csrf_token' && event.newValue) {
+            applyCsrfToken(event.newValue);
+        }
+    });
+    window.addEventListener('focus', () => {
+        try {
+            const latestToken = localStorage.getItem('app_csrf_token');
+            if (latestToken) applyCsrfToken(latestToken);
+        } catch {}
+    });
 
     function getProgressBar() {
         let bar = document.getElementById('app-top-progress-bar');
@@ -28,8 +155,8 @@ Alpine.start();
                 'left:0',
                 'height:3px',
                 'width:0%',
-                `background:${barColor}`,
-                'box-shadow:0 0 8px ' + barColor + '80',
+                'background-color:#F3F0E6',
+                'box-shadow:0 0 8px rgba(243, 240, 230, 0.75)',
                 'z-index:99999',
                 'pointer-events:none',
                 'opacity:0',

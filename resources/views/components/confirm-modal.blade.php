@@ -2,7 +2,7 @@
 <div id="global-confirm-overlay" style="display: none; position: fixed; inset: 0; z-index: 9999998; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px;">
     <div id="global-confirm-box" style="background: #ffffff; border-radius: 20px; width: 100%; max-width: 400px; padding: 24px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28); border: 1px solid #e2e8f0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; transform: scale(0.96); transition: transform 0.18s ease;">
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
-            <div id="global-confirm-icon-wrap" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; background: #eff6ff; color: #2563eb;">
+            <div id="global-confirm-icon-wrap" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; background: #F3F0E6; color: #5C4632;">
                 <i id="global-confirm-icon" class="fa-solid fa-circle-question"></i>
             </div>
             <div>
@@ -19,7 +19,7 @@
             <button type="button" id="global-confirm-cancel" style="padding: 9px 18px; border-radius: 12px; background: #f1f5f9; color: #475569; font-size: 13px; font-weight: 700; border: none; cursor: pointer; transition: background 0.15s;">
                 Hủy bỏ
             </button>
-            <button type="button" id="global-confirm-ok" style="padding: 9px 20px; border-radius: 12px; background: #2563eb; color: #ffffff; font-size: 13px; font-weight: 800; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.35); transition: opacity 0.15s;">
+            <button type="button" id="global-confirm-ok" style="padding: 9px 20px; border-radius: 12px; background: #F3F0E6; color: #1E293B; font-size: 13px; font-weight: 800; border: 1px solid #DFD9C8; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 6px 14px -3px rgba(92, 70, 50, 0.2); transition: opacity 0.15s;">
                 <i id="global-confirm-btn-icon" class="fa-solid fa-check"></i>
                 <span id="global-confirm-btn-text">Xác nhận</span>
             </button>
@@ -63,17 +63,20 @@
             iconWrap.style.background = '#fff1f2';
             iconWrap.style.color = '#e11d48';
             okBtn.style.background = '#e11d48';
+            okBtn.style.color = '#ffffff';
             okBtn.style.boxShadow = '0 6px 14px -3px rgba(225, 29, 72, 0.35)';
         } else if (config.variant === 'success') {
             iconWrap.style.background = '#ecfdf5';
             iconWrap.style.color = '#059669';
             okBtn.style.background = '#059669';
+            okBtn.style.color = '#ffffff';
             okBtn.style.boxShadow = '0 6px 14px -3px rgba(5, 150, 105, 0.35)';
         } else {
-            iconWrap.style.background = '#eff6ff';
-            iconWrap.style.color = '#2563eb';
-            okBtn.style.background = '#2563eb';
-            okBtn.style.boxShadow = '0 6px 14px -3px rgba(37, 99, 235, 0.35)';
+            iconWrap.style.background = '#F3F0E6';
+            iconWrap.style.color = '#5C4632';
+            okBtn.style.background = '#F3F0E6';
+            okBtn.style.color = '#1E293B';
+            okBtn.style.boxShadow = '0 6px 14px -3px rgba(92, 70, 50, 0.22)';
         }
 
         overlay.style.display = 'flex';

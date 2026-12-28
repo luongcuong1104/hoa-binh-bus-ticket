@@ -3,80 +3,103 @@
 @section('title', 'Cổng Thanh Toán Trực Tuyến - Đơn Vé #' . $booking->booking_code)
 
 @section('content')
-<div class="bg-slate-100 py-10" x-data="paymentTimer({{ max(0, \Carbon\Carbon::now()->diffInSeconds($booking->expired_at, false)) }})">
-    <div class="max-w-2xl mx-auto px-4 sm:px-6">
+<div class="py-6 sm:py-8" x-data="paymentTimer({{ max(0, \Carbon\Carbon::now()->diffInSeconds($booking->expired_at, false)) }})">
+    <div class="w-full px-4 sm:px-6">
         <x-ui.step-progress :currentStep="3" />
 
         <!-- Header -->
-        <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 rounded-3xl text-white p-6 sm:p-8 shadow-xl mb-6">
-            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div class="bg-white rounded-3xl text-slate-900 border border-slate-200 p-6 sm:p-8 shadow-sm mb-6">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
                 <div class="flex items-center space-x-3">
-                    <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-white text-2xl">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F3F0E6] border border-[#DFD9C8] flex items-center justify-center text-slate-800 text-2xl">
                         <i class="fa-solid fa-credit-card"></i>
                     </div>
                     <div>
-                        <span class="text-xs text-blue-300 font-semibold block">Cổng thanh toán điện tử VNPay / VietQR</span>
-                        <h1 class="text-lg font-bold">Xác nhận thanh toán trực tuyến</h1>
+                        <span class="text-xs text-slate-500 font-semibold block">Cổng thanh toán điện tử VNPay / VietQR</span>
+                        <h1 class="text-lg font-bold text-slate-900">Xác nhận thanh toán trực tuyến</h1>
                     </div>
                 </div>
 
                 <div class="text-right">
-                    <span class="text-[11px] text-blue-200 block">Thời gian giữ chỗ còn:</span>
-                    <span class="text-xl font-mono font-bold text-amber-400" x-text="timeLeftFormatted"></span>
+                    <span class="text-[11px] text-slate-500 block">Thời gian giữ chỗ còn:</span>
+                    <span class="text-xl font-mono font-bold text-amber-700" x-text="timeLeftFormatted"></span>
                 </div>
             </div>
 
             <!-- Booking brief -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 text-xs">
                 <div>
-                    <span class="text-blue-300 block">Mã đơn đặt vé:</span>
-                    <strong class="text-sm font-mono font-bold text-white">{{ $booking->booking_code }}</strong>
+                    <span class="text-slate-500 block">Mã đơn đặt vé:</span>
+                    <strong class="text-sm font-mono font-bold text-slate-900">{{ $booking->booking_code }}</strong>
                 </div>
                 <div>
-                    <span class="text-blue-300 block">Hành trình:</span>
-                    <strong class="text-white">{{ $booking->trip->route->origin }} ➔ {{ $booking->trip->route->destination }}</strong>
+                    <span class="text-slate-500 block">Hành trình:</span>
+                    <strong class="text-slate-900">{{ $booking->trip->route->origin }} ➔ {{ $booking->trip->route->destination }}</strong>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <span class="text-blue-300 block">Số tiền thanh toán:</span>
-                    <strong class="text-base font-bold text-amber-300">{{ number_format($booking->total_amount, 0, ',', '.') }} đ</strong>
+                    <span class="text-slate-500 block">Số tiền thanh toán:</span>
+                    <strong class="text-base font-bold text-slate-900">{{ number_format($booking->total_amount, 0, ',', '.') }} đ</strong>
                 </div>
             </div>
         </div>
 
         <!-- Payment Card Container -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-6">
+        <div class="bg-white rounded-3xl border border-sky-200 shadow-xl p-6 sm:p-8 space-y-6">
             <div class="text-center space-y-2">
-                <span class="text-xs font-semibold text-blue-600">Thanh toán an toàn bảo mật</span>
-                <h2 class="text-base font-bold text-slate-900">Quét mã VietQR hoặc xác nhận thanh toán</h2>
+                <span class="text-xs font-semibold text-sky-600">Thanh toán an toàn qua cổng VNPay</span>
+                <h2 class="text-base font-bold text-slate-900">Chuyển hướng sang cổng thanh toán điện tử VNPay</h2>
                 <p class="text-xs text-slate-500 max-w-md mx-auto">
-                    Hệ thống đang tạm khóa các vị trí ghế <strong class="text-rose-600 font-mono">({{ $booking->tickets->map(fn($t) => $t->tripSeat?->seat_code)->join(', ') }})</strong> trong 15 phút.
+                    Hệ thống đang tạm khóa các vị trí ghế <strong class="text-sky-700 font-mono">({{ $booking->tickets->map(fn($t) => $t->tripSeat?->seat_code)->join(', ') }})</strong> trong 15 phút.
                 </p>
             </div>
 
-            <!-- QR Code Box -->
-            <div class="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border border-slate-200/80">
-                <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm mb-3">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ urlencode('THANHTOAN_' . $booking->booking_code . '_' . $booking->total_amount) }}" alt="VietQR" class="w-44 h-44 rounded-xl">
+            <!-- VNPay Gateway Summary Box -->
+            <div class="p-5 bg-sky-100 rounded-2xl border border-sky-300 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-500 font-medium">Cổng thanh toán:</span>
+                    <span class="font-extrabold text-sky-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved"></i> VNPAY Sandbox (ATM / QR / Thẻ nội địa)
+                    </span>
                 </div>
-                <span class="text-xs font-mono font-bold text-slate-800">Mã giao dịch: {{ $booking->booking_code }}</span>
-                <span class="text-[11px] text-slate-400 mt-0.5">Mở App ngân hàng bất kỳ để quét mã thanh toán</span>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-500 font-medium">Mã giao dịch (TxnRef):</span>
+                    <span class="font-mono font-bold text-slate-900">{{ $booking->booking_code }}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs pt-2 border-t border-sky-200">
+                    <span class="text-slate-600 font-bold">Tổng số tiền thanh toán:</span>
+                    <span class="font-mono font-black text-base text-sky-700">{{ number_format($booking->total_amount, 0, ',', '.') }} đ</span>
+                </div>
+
+                @if(app()->environment('local'))
+                    <div class="mt-2 p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900 space-y-1">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-credit-card text-sky-600"></i>
+                            <span>Thẻ test VNPay Sandbox (Ngân hàng NCB):</span>
+                        </div>
+                        <div class="font-mono">Số thẻ: <strong>9704198526191432198</strong> • Chủ thẻ: <strong>NGUYEN VAN A</strong></div>
+                        <div class="font-mono">Ngày phát hành: <strong>07/15</strong> • OTP: <strong>123456</strong></div>
+                    </div>
+                @endif
             </div>
 
-            <!-- Simulating Actions -->
-            <form action="{{ route('booking.payment.process', $booking->booking_code) }}" method="POST" class="space-y-3">
-                @csrf
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <button type="submit" name="action" value="success" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center space-x-2">
-                        <i class="fa-solid fa-circle-check text-sm"></i>
-                        <span>Xác Nhận Thanh Toán Thành Công</span>
+            <!-- Actions -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <form action="{{ route('booking.vnpay.redirect', $booking->booking_code) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full py-3.5 rounded-xl btn-sky-pink text-white font-extrabold text-xs shadow-lg shadow-sky-500/25 transition-all flex items-center justify-center space-x-2 cursor-pointer">
+                        <i class="fa-solid fa-up-right-from-square text-sm"></i>
+                        <span>Thanh Toán Qua Cổng VNPay</span>
                     </button>
+                </form>
 
-                    <button type="submit" name="action" value="cancel" data-confirm="Bạn có chắc muốn hủy thanh toán? Ghế sẽ được mở trống ngay lập tức." data-confirm-variant="danger" class="w-full py-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-xs transition-colors flex items-center justify-center space-x-2 border border-slate-200">
+                <form action="{{ route('booking.payment.process', $booking->booking_code) }}" method="POST">
+                    @csrf
+                    <button type="submit" name="action" value="cancel" data-confirm="Bạn có chắc muốn hủy thanh toán? Ghế sẽ được mở trống ngay lập tức." data-confirm-variant="danger" class="w-full py-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-xs transition-colors flex items-center justify-center space-x-2 border border-slate-200 cursor-pointer">
                         <i class="fa-solid fa-xmark text-sm"></i>
                         <span>Hủy Thanh Toán (Mở khóa ghế)</span>
                     </button>
-                </div>
-            </form>
+                </form>
+            </div>
 
             <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-[11px] leading-relaxed">
                 <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>

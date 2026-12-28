@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Quản Trị Bến Xe Hòa Bình - Ban Điều Hành')</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_app.png') }}">
 
     <script>
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -27,67 +27,44 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         [x-cloak] { display: none !important; }
-        .menu-item-btn {
+        .nav-rail-item {
             position: relative;
-            overflow: hidden;
-            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .menu-item-btn:active {
-            transform: scale(0.95) !important;
-        }
-        .menu-item-btn::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 10%, transparent 10.01%);
-            background-repeat: no-repeat;
-            background-position: 50%;
-            transform: scale(10, 10);
-            opacity: 0;
-            transition: transform 0.45s, opacity 0.6s;
-            pointer-events: none;
-        }
-        .menu-item-btn:active::after {
-            transform: scale(0, 0);
-            opacity: 0.45;
-            transition: 0s;
-        }
-        #admin-sidebar .menu-item-btn:hover {
-            color: #000000 !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
         #admin-sidebar {
-            width: 250px;
+            width: 256px;
             flex-shrink: 0;
-            background-color: #fed7aa !important;
-            border-right: none !important;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            transition: margin-left 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
         }
-        .sidebar-tab-active {
-            background-color: #ffffff !important;
-            color: #000000 !important;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08);
+        #admin-sidebar.sidebar-closed {
+            margin-left: -256px;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #admin-sidebar.sidebar-open {
+            margin-left: 0;
+            visibility: visible;
+            pointer-events: auto;
         }
         html.dark #admin-sidebar {
-            background: linear-gradient(180deg, #431407 0%, #2a0c04 100%) !important;
-            border-right-color: #7c2d12 !important;
+            background-color: #09090b !important;
+            border-right-color: #27272a !important;
         }
         html.dark body {
-            background-color: #0b1120 !important;
+            background-color: #09090b !important;
             color: #e2e8f0 !important;
         }
         html.dark #admin-topbar {
-            background-color: #0f172a !important;
-            border-bottom-color: #1e293b !important;
+            background-color: #09090b !important;
+            border-bottom-color: #27272a !important;
         }
         html.dark #admin-topbar h1 {
             color: #f8fafc !important;
-        }
-        html.dark #admin-sidebar .menu-item-btn:not(.bg-\[\#143d6b\]) {
-            color: #cbd5e1 !important;
-        }
-        html.dark #admin-sidebar .menu-item-btn:not(.bg-\[\#143d6b\]):hover {
-            background-color: rgba(255, 255, 255, 0.1) !important;
-            color: #ffffff !important;
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -98,37 +75,13 @@
         #admin-sidebar a:focus-visible,
         #admin-sidebar button:focus-visible,
         #admin-mobile-menu-btn:focus-visible {
-            outline: 2px solid #0f172a;
+            outline: 2px solid #5C4632;
             outline-offset: 2px;
-        }
-        @media (min-width: 1024px) {
-            #admin-sidebar {
-                position: sticky !important;
-                top: 12px !important;
-                height: calc(100vh - 24px) !important;
-                margin: 12px 0 12px 12px !important;
-                border-radius: 22px !important;
-                box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.08) !important;
-                transform: translateX(0) !important;
-                display: flex !important;
-            }
-            #admin-content-panel {
-                margin: 12px !important;
-                min-height: calc(100vh - 24px) !important;
-                border-radius: 22px !important;
-                background-color: #ffebd5 !important;
-                border: 1px solid #fed7aa !important;
-                box-shadow: 0 4px 24px -6px rgba(15, 23, 42, 0.06) !important;
-            }
-            #admin-mobile-menu-btn,
-            #admin-mobile-close-btn,
-            #admin-mobile-backdrop {
-                display: none !important;
-            }
         }
     </style>
 </head>
-<body class="min-h-screen flex bg-slate-100 text-slate-800 antialiased overflow-x-hidden"
+<body class="h-screen overflow-hidden flex bg-[#F9F8F4] text-slate-800 antialiased"
+      @keydown.escape.window="sidebarOpen = false"
       x-data="{
           sidebarOpen: false,
           darkMode: document.documentElement.classList.contains('dark'),
@@ -144,139 +97,124 @@
           }
       }">
 
-    <!-- Backdrop cho mobile khi mở menu -->
-    <div id="admin-mobile-backdrop" x-show="sidebarOpen" x-cloak
-         x-transition:enter="transition-opacity ease-linear duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition-opacity ease-linear duration-200"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         @click="sidebarOpen = false"
-         class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 lg:hidden"></div>
-
     <!-- ============================================================ -->
-    <!-- MENU BÊN TRÁI (HIỂN THỊ SẴN TRÊN DESKTOP, DRAWER TRÊN MOBILE) -->
+    <!-- SIDEBAR TRÁI ẨN MẶC ĐỊNH - KÉO ĐẨY CẢ TRANG SANG PHẢI       -->
     <!-- ============================================================ -->
-    <aside id="admin-sidebar" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-           class="fixed inset-y-0 left-0 z-50 w-64 flex-shrink-0 shadow-lg lg:shadow-none flex flex-col justify-between transition-transform duration-300 lg:static lg:translate-x-0">
+    <aside id="admin-sidebar"
+           :class="sidebarOpen ? 'sidebar-open' : 'sidebar-closed'"
+           class="w-64 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between">
 
         <div class="flex flex-col flex-1 min-h-0">
-            <!-- Sidebar Logo -->
-            <div class="h-16 flex items-center justify-between px-4 flex-shrink-0">
-                <a href="{{ auth()->user()?->isStaff() ? route('admin.counter.index') : route('admin.dashboard') }}" class="flex items-center space-x-2.5 group min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-white p-1 border border-orange-200 flex items-center justify-center shadow-sm flex-shrink-0 group-hover:scale-105 transition-transform overflow-hidden">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo Bến Xe Hòa Bình" class="w-full h-full object-contain">
+            <!-- Sidebar Header / Brand -->
+            <div class="pt-5 pb-3 px-4 flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center gap-0 px-1.5 min-w-0 select-none">
+                    <img src="{{ asset('images/logo_app.png') }}" alt="Logo Bến Xe Hòa Bình" class="w-[72px] h-[72px] object-contain flex-shrink-0">
+                    <div class="flex flex-col min-w-0 -ml-1">
+                        <span class="text-base font-extrabold text-slate-900 dark:text-white tracking-tight truncate leading-tight">Bến Xe Hòa Bình</span>
+                        <span class="text-[10px] font-bold text-[#5C4632] truncate">
+                            {{ auth()->user()?->isAdmin() ? 'Khu vực quản trị' : 'Khu vực nhân viên' }}
+                        </span>
                     </div>
-                    <div class="min-w-0">
-                        <span class="block text-sm font-black text-slate-900 uppercase tracking-tight truncate">Bến Xe Hòa Bình</span>
-                        <span class="text-[10px] font-bold text-orange-700 uppercase block truncate">{{ auth()->user()?->isAdmin() ? 'Ban Điều Hành' : 'Quầy Bán Vé' }}</span>
-                    </div>
-                </a>
-                <button id="admin-mobile-close-btn" @click="sidebarOpen = false" class="lg:hidden p-2 text-slate-500 hover:text-rose-500 hover:bg-white/60 rounded-xl transition-all cursor-pointer" title="Đóng menu">
-                    <i class="fa-solid fa-xmark text-base"></i>
-                </button>
+                </div>
             </div>
 
             <!-- Navigation Links -->
-            <nav class="px-3.5 pt-2 pb-3.5 space-y-1 text-[13px] font-semibold overflow-y-auto flex-1">
-                @if(auth()->user()?->isAdmin())
-                <a href="{{ route('admin.dashboard') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.dashboard') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Thống kê doanh thu
-                </a>
-                @endif
+            <nav class="px-2 pt-2 pb-4 overflow-y-auto flex-1 space-y-5">
+                @php
+                    $pendingCancelCount = \Illuminate\Support\Facades\Schema::hasTable('cancellation_requests')
+                        ? \App\Models\CancellationRequest::where('status', 'pending')->count()
+                        : 0;
+                    $adminUnreadNotifs = (\Illuminate\Support\Facades\Schema::hasTable('app_notifications') && auth()->check())
+                        ? \App\Models\AppNotification::where('user_id', auth()->id())->where('is_read', false)->count()
+                        : 0;
+                    $adminNavItems = [];
+                    if (auth()->user()?->isAdmin()) {
+                        $adminNavItems[] = ['title' => 'Thống kê doanh thu', 'url' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard'), 'icon' => 'fa-chart-line', 'badge' => 0];
+                    }
+                    $adminNavItems[] = ['title' => 'Bán vé tại quầy', 'url' => route('admin.counter.index'), 'active' => request()->routeIs('admin.counter*'), 'icon' => 'fa-cash-register', 'badge' => 0];
+                    $adminNavItems[] = ['title' => 'Quản lý vé', 'url' => route('admin.tickets.index'), 'active' => request()->routeIs('admin.tickets*'), 'icon' => 'fa-ticket', 'badge' => 0];
+                    $adminNavItems[] = ['title' => 'Quản lý chuyến xe', 'url' => route('admin.trips'), 'active' => request()->routeIs('admin.trips*'), 'icon' => 'fa-calendar-days', 'badge' => 0];
+                    $adminNavItems[] = ['title' => 'Quản lý xe & ghế', 'url' => route('admin.operators'), 'active' => request()->routeIs('admin.operators*'), 'icon' => 'fa-bus', 'badge' => 0];
+                    $adminNavItems[] = ['title' => 'Quản lý tuyến đường', 'url' => route('admin.routes'), 'active' => request()->routeIs('admin.routes*'), 'icon' => 'fa-route', 'badge' => 0];
+                    if (auth()->user()?->isAdmin()) {
+                        $adminNavItems[] = ['title' => 'Yêu cầu hủy đơn', 'url' => route('admin.cancellation_requests.index'), 'active' => request()->routeIs('admin.cancellation_requests*'), 'icon' => 'fa-file-signature', 'badge' => $pendingCancelCount];
+                        $adminNavItems[] = ['title' => 'Quản lý tài khoản nội bộ', 'url' => route('admin.employees'), 'active' => request()->routeIs('admin.employees*'), 'icon' => 'fa-users-gear', 'badge' => 0];
+                    }
+                    $adminNavItems[] = ['title' => 'Thông báo', 'url' => route('notifications.index'), 'active' => request()->routeIs('notifications*'), 'icon' => 'fa-bell', 'badge' => $adminUnreadNotifs];
 
-                <a href="{{ route('admin.counter.index') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.counter*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Bán Vé Tại Quầy
-                </a>
+                    $adminCrossNav = [
+                        ['title' => 'Về trang chủ', 'url' => route('home'), 'active' => false, 'icon' => 'fa-globe'],
+                        ['title' => 'Trang khách hàng', 'url' => route('customer.home'), 'active' => false, 'icon' => 'fa-house-user'],
+                    ];
+                @endphp
 
-                <a href="{{ route('admin.tickets.index') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.tickets*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Quản Lý Vé
-                </a>
-
-                <a href="{{ route('admin.trips') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.trips*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Quản Lý Chuyến Xe
-                </a>
-
-                <a href="{{ route('trips.search') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('trips.*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Tìm Kiếm Chuyến Xe
-                </a>
-
-                @if(auth()->user()?->isAdmin())
-                <a href="{{ route('admin.operators') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.operators*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Quản Lý Xe & Sơ Đồ Ghế
-                </a>
-
-                <a href="{{ route('admin.routes') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.routes*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Quản Lý Tuyến Đường
-                </a>
-
-                <a href="{{ route('admin.employees') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.employees*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Quản Lý Tài Khoản
-                </a>
-                @endif
-
-                <a href="{{ route('booking.my-bookings') }}" class="menu-item-btn block px-4 py-2.5 rounded-xl transition-all duration-150 {{ request()->routeIs('booking.my*') ? 'sidebar-tab-active font-extrabold' : 'text-slate-800 hover:bg-white/55 hover:text-black' }}">
-                    Quản Lý Vé Cá Nhân
-                </a>
-            </nav>
-        </div>
-
-        <!-- Khu vực dưới cùng thanh menu: Cá nhân -->
-        <div class="p-3 flex-shrink-0">
-            <!-- Nút Cá nhân (Xổ menu lên trên) -->
-            <div x-data="{ open: false }" class="relative">
-                <button @click="open = !open" type="button"
-                        class="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-orange-200/90 dark:border-slate-700 transition-all cursor-pointer shadow-2xs">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-full bg-orange-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
-                            <i class="fa-solid fa-user"></i>
-                        </div>
-                        <div class="text-left min-w-0">
-                            <span class="block text-xs font-bold text-slate-900 dark:text-white leading-tight truncate">{{ auth()->user()?->full_name ?? 'Admin' }}</span>
-                            <span class="text-[10px] text-orange-700 dark:text-orange-300 uppercase font-bold block truncate">{{ auth()->user()?->role_label }}</span>
-                        </div>
+                <div>
+                    <p class="px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Menu</p>
+                    <div class="space-y-1">
+                        @foreach($adminNavItems as $item)
+                            <div class="relative group">
+                                <a href="{{ $item['url'] }}" @click="sidebarOpen = false"
+                                   class="nav-rail-item flex items-center gap-3 h-11 px-4 rounded-xl text-[14px] {{ $item['active'] ? 'bg-[#F3F0E6] text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-[#F9F8F4] font-medium' }}">
+                                    <i class="fa-solid {{ $item['icon'] }} w-5 text-center text-[15px] flex-shrink-0 {{ $item['active'] ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}"></i>
+                                    <span class="flex-1 truncate">{{ $item['title'] }}</span>
+                                    @if(($item['badge'] ?? 0) > 0)
+                                        <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black leading-none">{{ $item['badge'] }}</span>
+                                    @endif
+                                </a>
+                            </div>
+                        @endforeach
                     </div>
-                    <i class="fa-solid fa-chevron-up text-[10px] text-slate-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
-                </button>
-
-                <!-- Dropdown Menu xổ lên trên -->
-                <div x-show="open" @click.outside="open = false" x-cloak
-                     class="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50">
-                    <a href="{{ route('profile.edit') }}" class="flex items-center px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold">
-                        <i class="fa-solid fa-user-pen w-4 mr-2 text-slate-400"></i> Trang cá nhân
-                    </a>
-                    <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="w-full text-left flex items-center px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 font-bold cursor-pointer">
-                            <i class="fa-solid fa-arrow-right-from-bracket w-4 mr-2"></i> Đăng xuất
-                        </button>
-                    </form>
                 </div>
-            </div>
+
+                <div>
+                    <p class="px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Chuyển đổi</p>
+                    <div class="space-y-1">
+                        @foreach($adminCrossNav as $item)
+                            <div class="relative group">
+                                <a href="{{ $item['url'] }}" @click="sidebarOpen = false"
+                                   class="nav-rail-item flex items-center gap-3 h-11 px-4 rounded-xl text-[14px] {{ $item['active'] ? 'bg-[#F3F0E6] text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-[#F9F8F4] font-medium' }}">
+                                    <i class="fa-solid {{ $item['icon'] }} w-5 text-center text-[15px] flex-shrink-0 {{ $item['active'] ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}"></i>
+                                    <span class="flex-1 truncate">{{ $item['title'] }}</span>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </nav>
         </div>
     </aside>
 
     <!-- ============================================================ -->
     <!-- KHUNG 2: KHU VỰC NỘI DUNG BÊN PHẢI                           -->
     <!-- ============================================================ -->
-    <div id="admin-content-panel" class="flex-1 flex flex-col min-w-0 min-h-screen overflow-hidden" style="background-color: #ffebd5;">
-        <!-- Top Header Bar -->
-        <header id="admin-topbar" class="h-14 bg-transparent px-5 sm:px-7 pt-2 flex items-center justify-between flex-shrink-0">
-            <!-- Left: Mobile hamburger + Page Title -->
-            <div class="flex items-center space-x-3 min-w-0">
-                <button id="admin-mobile-menu-btn" @click="sidebarOpen = true" type="button" aria-label="Mở danh mục menu" class="lg:hidden menu-item-btn p-2 rounded-xl bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-orange-600 transition-colors border border-slate-200 shadow-xs flex items-center justify-center cursor-pointer" title="Mở danh mục menu">
-                    <i class="fa-solid fa-bars text-base" aria-hidden="true"></i>
+    <div id="admin-content-panel" class="flex-1 min-w-full lg:min-w-0 flex flex-col h-screen bg-[#F9F8F4]">
+        <!-- Top Header Bar (Ghim cố định luôn hiển thị khi cuộn) -->
+        <header id="admin-topbar" class="h-14 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-5 sm:px-7 flex items-center justify-between relative z-40 flex-shrink-0">
+            <!-- Left: Sidebar Toggle + Page Title -->
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="admin-mobile-menu-btn" @click="sidebarOpen = !sidebarOpen" type="button" aria-label="Bật/tắt thanh điều hướng"
+                        class="p-2 rounded-xl bg-[#F3F0E6] hover:bg-[#E7E2D2] text-slate-800 transition-colors border border-[#DFD9C8] shadow-2xs flex items-center justify-center cursor-pointer flex-shrink-0"
+                        :title="sidebarOpen ? 'Thu gọn thanh điều hướng' : 'Mở thanh điều hướng'">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                        <rect width="18" height="18" x="3" y="3" rx="2" />
+                        <path d="M9 3v18" />
+                    </svg>
                 </button>
-                <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
-                    @yield('page-title', 'Quản Trị Hệ Thống')
-                </h1>
+                <div class="min-w-0 flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-black text-[#5C4632] truncate tracking-tight">@yield('page-title', 'Điều hành Bến xe Hòa Bình')</h1>
+                </div>
+            </div>
+
+            <!-- Right: Notification Bell & User Menu -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <x-notification-bell align="right" />
+                <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+                <x-user-menu />
             </div>
         </header>
 
-        <!-- Main Content Area -->
-        <main class="w-full flex-grow px-5 pb-6 pt-3 sm:px-7 sm:pb-7">
+        <!-- Main Content Area (Cuộn độc lập bên dưới Header cố định) -->
+        <main class="w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-5 pb-6 pt-4 sm:px-7 sm:pb-7 bg-[#F9F8F4]">
             @yield('admin-content')
         </main>
     </div>
@@ -284,6 +222,7 @@
     <!-- Toastify & Confirmation Modal Components -->
     <x-toastify />
     <x-confirm-modal />
+    <x-trip-journey-map-scripts />
 
 </body>
 </html>

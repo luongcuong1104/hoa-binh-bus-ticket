@@ -17,6 +17,7 @@ class Vehicle extends Model
     protected $fillable = [
         'license_plate',
         'vehicle_type',
+        'assistant_phone',
         'total_seats',
         'floors',
         'status',

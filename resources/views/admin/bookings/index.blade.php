@@ -56,7 +56,12 @@
                 <tbody class="divide-y divide-slate-100 text-slate-600">
                     @forelse($bookings as $b)
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-2.5 px-3 font-mono font-bold text-blue-600">{{ $b->booking_code }}</td>
+                            <td class="py-2.5 px-3 font-mono font-bold text-blue-600">
+                                {{ $b->booking_code }}
+                                @if($b->created_at)
+                                    <span class="block text-[10px] font-sans font-medium text-slate-500 mt-0.5">{{ $b->created_at->format('H:i - d/m/Y') }}</span>
+                                @endif
+                            </td>
                             <td class="py-2.5 px-3">
                                 <span class="text-slate-900 block font-bold truncate max-w-[120px]">{{ $b->passenger_name }}</span>
                                 <span class="text-[10px] text-slate-500 font-mono">{{ $b->passenger_phone }}</span>
@@ -68,11 +73,17 @@
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-900">
                                 {{ $b->tickets->pluck('tripSeat.seat_code')->implode(', ') ?: '—' }}
                             </td>
-                            <td class="py-2.5 px-3 font-bold text-rose-600">{{ number_format($b->total_amount) }} đ</td>
+                            <td class="py-2.5 px-3 font-bold text-sky-700">{{ number_format($b->total_amount) }} đ</td>
                             <td class="py-2.5 px-3">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $b->booked_by === 'staff' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
-                                    {{ $b->booked_by === 'staff' ? 'Tại quầy' : 'Khách đặt' }}
-                                </span>
+                                @if($b->isCounterBooking())
+                                    <span class="px-2 py-0.5 rounded bg-[#DFD9C8] text-[#5C4632] text-[10px] font-bold">
+                                        Tại quầy • {{ $b->counterStaff()?->full_name ?? 'NV quầy' }}
+                                    </span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded bg-[#F9F8F4] border border-[#DFD9C8] text-slate-700 text-[10px] font-bold">
+                                        Khách đặt
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-2.5 px-3">
                                 <form action="{{ route('admin.bookings.status', $b->id) }}" method="POST" class="flex items-center gap-1">

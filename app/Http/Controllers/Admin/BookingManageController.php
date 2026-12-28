@@ -83,12 +83,12 @@ class BookingManageController extends Controller
 
             $booking = Booking::create([
                 'booking_code' => $bookingCode,
-                'user_id' => null,
+                'user_id' => auth()->id(),
                 'trip_id' => $trip->id,
                 'passenger_name' => $request->passenger_name,
                 'passenger_phone' => $request->passenger_phone,
                 'total_amount' => $trip->ticket_price,
-                'payment_method' => 'counter',
+                'payment_method' => 'cash',
                 'payment_status' => 'paid',
                 'booked_by' => 'staff',
                 'expired_at' => null,
@@ -128,18 +128,29 @@ class BookingManageController extends Controller
         DB::transaction(function () use ($booking, $oldStatus, $newStatus) {
             $booking->update(['payment_status' => $newStatus]);
 
-            if ($newStatus === 'cancelled' && $oldStatus !== 'cancelled') {
+            if (in_array($newStatus, [Booking::STATUS_CANCELLED, Booking::STATUS_EXPIRED], true)
+                && !in_array($oldStatus, [Booking::STATUS_CANCELLED, Booking::STATUS_EXPIRED], true)) {
                 foreach ($booking->tickets as $ticket) {
-                    $ticket->update(['status' => 'cancelled']);
-                    if ($ticket->tripSeat) {
-                        $ticket->tripSeat->update(['status' => 'available', 'locked_until' => null]);
+                    if ($ticket->status !== Ticket::STATUS_CANCELLED) {
+                        $ticket->update(['status' => Ticket::STATUS_CANCELLED]);
+                    }
+                    if ($ticket->tripSeat && $ticket->tripSeat->status !== TripSeat::STATUS_AVAILABLE) {
+                        $ticket->tripSeat->update([
+                            'status' => TripSeat::STATUS_AVAILABLE,
+                            'locked_until' => null,
+                        ]);
                     }
                 }
-            } elseif ($newStatus === 'paid' && $oldStatus !== 'paid') {
+            } elseif ($newStatus === Booking::STATUS_PAID && $oldStatus !== Booking::STATUS_PAID) {
                 foreach ($booking->tickets as $ticket) {
-                    $ticket->update(['status' => 'paid']);
+                    if ($ticket->status === Ticket::STATUS_PENDING || $oldStatus === Booking::STATUS_CANCELLED) {
+                        $ticket->update(['status' => Ticket::STATUS_PAID]);
+                    }
                     if ($ticket->tripSeat) {
-                        $ticket->tripSeat->update(['status' => 'booked', 'locked_until' => null]);
+                        $ticket->tripSeat->update([
+                            'status' => TripSeat::STATUS_BOOKED,
+                            'locked_until' => null,
+                        ]);
                     }
                 }
             }

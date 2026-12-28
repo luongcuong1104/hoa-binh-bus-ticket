@@ -28,33 +28,32 @@ class CustomerAuthController extends Controller
     }
 
     /**
-     * Xử lý đăng nhập khách hàng bằng Email hoặc Số điện thoại.
+     * Xử lý đăng nhập khách hàng bằng Email.
      */
     public function login(Request $request)
     {
         $validated = $request->validate([
-            'login' => ['required', 'string'],
+            'login' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ], [
-            'login.required' => 'Vui lòng nhập email hoặc số điện thoại của bạn.',
+            'login.required' => 'Vui lòng nhập địa chỉ Email của bạn.',
+            'login.email' => 'Vui lòng nhập đúng định dạng Email (chỉ hỗ trợ đăng nhập bằng Email).',
             'password.required' => 'Vui lòng nhập mật khẩu.',
         ]);
 
-        $loginInput = trim($validated['login']);
-        $throttleKey = 'customer_login|' . Str::lower($loginInput) . '|' . $request->ip();
+        $loginInput = Str::lower(trim($validated['login']));
+        $throttleKey = 'customer_login|' . $loginInput . '|' . $request->ip();
         $this->ensureIsNotRateLimited($throttleKey);
 
-        $fieldType = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
-
         $credentials = [
-            $fieldType => $loginInput,
+            'email' => $loginInput,
             'password' => $validated['password'],
         ];
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (!Auth::attempt($credentials, false)) {
             RateLimiter::hit($throttleKey, 60);
             throw ValidationException::withMessages([
-                'login' => ['Thông tin đăng nhập hoặc mật khẩu không chính xác.'],
+                'login' => ['Email hoặc mật khẩu không chính xác.'],
             ]);
         }
 

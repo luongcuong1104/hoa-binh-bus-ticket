@@ -21,6 +21,7 @@ class Route extends Model
         'duration_minutes',
         'base_price',
         'status',
+        'path_coordinates',
     ];
 
     protected function casts(): array
@@ -30,6 +31,7 @@ class Route extends Model
             'duration_minutes' => 'integer',
             'base_price' => 'decimal:2',
             'status' => 'integer',
+            'path_coordinates' => 'array',
         ];
     }
 

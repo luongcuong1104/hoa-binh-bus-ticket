@@ -18,6 +18,7 @@ class TicketController extends Controller
      */
     public function index(Request $request)
     {
+        Trip::syncLifecycleStatuses();
         Ticket::markDepartedTicketsAsUsed(true);
 
         $search = trim($request->input('search', ''));
@@ -27,6 +28,7 @@ class TicketController extends Controller
 
         $query = Booking::with([
             'user',
+            'printedByUser',
             'trip.route',
             'trip.vehicle',
             'tickets' => function ($q) {
@@ -34,14 +36,22 @@ class TicketController extends Controller
             },
         ])->has('tickets');
 
-        // Lọc theo mã đơn, mã vé, tên hành khách hoặc số điện thoại
+        // Lọc theo mã đơn, mã vé, tên hành khách, số điện thoại hoặc tên nhân viên bán vé
         if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('booking_code', 'ilike', "%{$search}%")
-                  ->orWhere('passenger_name', 'ilike', "%{$search}%")
-                  ->orWhere('passenger_phone', 'ilike', "%{$search}%")
-                  ->orWhereHas('tickets', function ($t) use ($search) {
-                      $t->where('ticket_code', 'ilike', "%{$search}%");
+            $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function ($q) use ($search, $likeOp) {
+                $q->where('booking_code', $likeOp, "%{$search}%")
+                  ->orWhere('passenger_name', $likeOp, "%{$search}%")
+                  ->orWhere('passenger_phone', $likeOp, "%{$search}%")
+                  ->orWhereHas('tickets', function ($t) use ($search, $likeOp) {
+                      $t->where('ticket_code', $likeOp, "%{$search}%");
+                  })
+                  ->orWhere(function ($sq) use ($search, $likeOp) {
+                      $sq->whereIn('booked_by', ['staff', 'counter'])
+                         ->whereHas('user', function ($u) use ($search, $likeOp) {
+                             $u->where('full_name', $likeOp, "%{$search}%")
+                               ->orWhere('username', $likeOp, "%{$search}%");
+                         });
                   });
             });
         }
@@ -95,7 +105,67 @@ class TicketController extends Controller
             return redirect()->back()->with('error', 'Không có vé hợp lệ để in trong đơn đặt này.');
         }
 
+        // Ghi nhận thông tin người in, thời gian in và tăng số lần in vé
+        $booking->printed_by = auth()->id();
+        $booking->printed_at = Carbon::now();
+        $booking->print_count = (int) ($booking->print_count ?? 0) + 1;
+        $booking->save();
+
         return view('admin.tickets.print', compact('booking', 'tickets'));
+    }
+
+    /**
+     * Ghi nhận thêm 1 lần in vé khi nhấn nút "In vé" trực tiếp trên trang xem trước bản in.
+     */
+    public function recordPrint(Request $request, $id)
+    {
+        $booking = Booking::findOrFail($id);
+        $booking->printed_by = auth()->id();
+        $booking->printed_at = Carbon::now();
+        $booking->print_count = (int) ($booking->print_count ?? 0) + 1;
+        $booking->save();
+
+        return response()->json([
+            'ok' => true,
+            'print_count' => $booking->print_count,
+            'printed_at' => $booking->printed_at->format('H:i - d/m/Y'),
+            'printed_by' => auth()->user()?->full_name ?? 'Nhân viên',
+        ]);
+    }
+
+    /**
+     * Cập nhật thông tin hành khách (Họ tên, SĐT) cho đơn đặt vé tại quầy (Admin/Staff).
+     */
+    public function updatePassenger(Request $request, $id)
+    {
+        $booking = Booking::with(['trip', 'tickets'])->findOrFail($id);
+
+        if (!$booking->isCounterBooking()) {
+            return redirect()->back()->with('error', 'Chỉ được phép cập nhật thông tin hành khách đối với đơn đặt vé tại quầy.');
+        }
+
+        $allCancelled = $booking->tickets->isNotEmpty() && $booking->tickets->every(fn ($t) => $t->status === 'cancelled');
+        $allCompleted = $booking->tickets->isNotEmpty() && $booking->tickets->every(fn ($t) => $t->status === 'completed');
+
+        if ($booking->payment_status === 'cancelled' || $allCancelled || $allCompleted || $booking->trip?->status === 'completed') {
+            return redirect()->back()->with('error', 'Không thể cập nhật thông tin cho đơn đã hủy hoặc chuyến xe đã hoàn thành.');
+        }
+
+        $validated = $request->validate([
+            'passenger_name' => 'required|string|max:100',
+            'passenger_phone' => ['required', 'regex:/^0\d{9}$/'],
+        ], [
+            'passenger_name.required' => 'Vui lòng nhập họ và tên hành khách.',
+            'passenger_name.max' => 'Họ và tên hành khách tối đa 100 ký tự.',
+            'passenger_phone.required' => 'Vui lòng nhập số điện thoại hành khách.',
+            'passenger_phone.regex' => 'Số điện thoại phải gồm đúng 10 chữ số bắt đầu bằng số 0.',
+        ]);
+
+        $booking->passenger_name = trim($validated['passenger_name']);
+        $booking->passenger_phone = trim($validated['passenger_phone']);
+        $booking->save();
+
+        return redirect()->back()->with('success', "Đã cập nhật thông tin hành khách cho đơn #{$booking->booking_code}.");
     }
 
     /**
@@ -165,8 +235,13 @@ class TicketController extends Controller
                 }
 
                 if ($ticket->booking && $ticket->booking->payment_status !== 'paid') {
-                    $ticket->booking->payment_status = 'paid';
-                    $ticket->booking->save();
+                    $hasPendingTickets = Ticket::where('booking_id', $ticket->booking->id)
+                        ->where('status', 'pending')
+                        ->exists();
+                    if (!$hasPendingTickets) {
+                        $ticket->booking->payment_status = 'paid';
+                        $ticket->booking->save();
+                    }
                 }
             } elseif ($newStatus === 'used') {
                 // Đã sử dụng (Hành khách đã lên xe / hoàn tất hành trình)

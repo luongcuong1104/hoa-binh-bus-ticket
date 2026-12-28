@@ -79,7 +79,7 @@ class EmailVerificationController extends Controller
         }
 
         if ($user->email_verification_expires_at && Carbon::now()->greaterThan($user->email_verification_expires_at)) {
-            return back()->withErrors(['otp' => 'Mã xác minh đã hết hạn (quá 10 phút). Vui lòng nhấn "Gửi lại mã mới".']);
+            return back()->withErrors(['otp' => 'Mã xác minh đã hết hạn (quá 3 phút). Vui lòng nhấn "Gửi lại mã mới".']);
         }
 
         if ($user->markEmailAsVerified()) {
@@ -114,29 +114,6 @@ class EmailVerificationController extends Controller
         }
 
         return back()->with('status', 'verification-link-sent');
-    }
-
-    /**
-     * Kích hoạt nhanh dành riêng cho môi trường local (demo/testing không có SMTP).
-     */
-    public function quickVerifyLocal(Request $request): RedirectResponse
-    {
-        abort_unless(app()->environment('local'), 403);
-
-        $user = $request->user();
-
-        if (!$user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified();
-            $user->forceFill([
-                'email_verification_code' => null,
-                'email_verification_expires_at' => null,
-            ])->save();
-
-            event(new Verified($user));
-        }
-
-        return redirect()->route('home')
-            ->with('success', 'Đã kích hoạt xác minh Email nhanh (Chế độ Local Demo).');
     }
 
     /**

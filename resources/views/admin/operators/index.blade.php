@@ -11,8 +11,9 @@
     editData: {
         id: '',
         license_plate: '',
-        vehicle_type: 'Xe giường nằm phổ thông',
-        total_seats: 34,
+        assistant_phone: '',
+        vehicle_type: 'Xe giường nằm 40 chỗ',
+        total_seats: 40,
         status: 1
     },
     deleteData: {
@@ -22,8 +23,8 @@
     seatData: {
         id: '',
         license_plate: '',
-        selected_template: 'Xe giường nằm phổ thông',
-        total_seats: 34,
+        selected_template: 'Xe giường nằm 40 chỗ',
+        total_seats: 40,
         floors: 2,
         activeFloorTab: 1,
         seat_codes: ''
@@ -32,8 +33,7 @@
         const lower = (vehicleType || '').toLowerCase();
         let matched = this.vehicleTemplates.find(t => t.name === vehicleType);
         if (!matched) {
-            if (lower.includes('cabin')) matched = this.vehicleTemplates.find(t => t.name === 'Xe giường nằm cabin');
-            else if (lower.includes('giường')) matched = this.vehicleTemplates.find(t => t.name === 'Xe giường nằm phổ thông');
+            if (lower.includes('giường') || lower.includes('cabin')) matched = this.vehicleTemplates.find(t => t.name === 'Xe giường nằm 40 chỗ');
             else if (lower.includes('limosin') || lower.includes('limousine')) matched = this.vehicleTemplates.find(t => t.name === 'Xe limosin 9 chỗ');
             else if (lower.includes('16')) matched = this.vehicleTemplates.find(t => t.name === 'Xe ghế ngồi 16 chỗ');
             else if (lower.includes('29')) matched = this.vehicleTemplates.find(t => t.name === 'Xe ghế ngồi 29 chỗ');
@@ -53,6 +53,7 @@
         this.editData = {
             id: vehicle.id,
             license_plate: vehicle.license_plate,
+            assistant_phone: vehicle.assistant_phone || '',
             vehicle_type: matched.name,
             total_seats: vehicle.total_seats,
             status: vehicle.status
@@ -93,16 +94,16 @@
             total_seats: 15,
             icon: 'fa-van-shuttle',
             badge: 'Ghế ngồi 16 chỗ',
-            seat_codes: 'Ghế 1, Ghế 2, Ghế 3, Ghế 4, Ghế 5, Ghế 6, Ghế 7, Ghế 8, Ghế 9, Ghế 10, Ghế 11, Ghế 12, Ghế 13, Ghế 14, Ghế 15'
+            seat_codes: '1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15'
         },
         {
             name: 'Xe ghế ngồi 29 chỗ',
-            desc: '[Tài xế] | 6 hàng ghế 2-2 [1..24] | Hàng cuối 5 ghế [25..29]',
+            desc: '[Tài xế] & [Lối lên xuống] | 7 hàng ghế 2-2 [1..28]',
             floors: 1,
-            total_seats: 29,
-            icon: 'fa-couch',
+            total_seats: 28,
+            icon: 'fa-chair',
             badge: 'Ghế ngồi 29 chỗ',
-            seat_codes: Array.from({length: 29}, (_, i) => String(i + 1)).join(', ')
+            seat_codes: Array.from({length: 28}, (_, i) => String(i + 1)).join(', ')
         },
         {
             name: 'Xe ghế ngồi 45 chỗ',
@@ -114,23 +115,13 @@
             seat_codes: Array.from({length: 45}, (_, i) => String(i + 1)).join(', ')
         },
         {
-            name: 'Xe giường nằm phổ thông',
-            desc: '6 hàng 3 dãy Trái | Giữa | Phải: A1..A15 + WC, A17, A18 (Tầng trên B1..B15 + WC, B17, B18)',
+            name: 'Xe giường nằm 40 chỗ',
+            desc: '2 Tầng song song, 40 giường: Tầng 1 (20 giường lẻ A1..C11) | Tầng 2 (20 giường chẵn A2..C12)',
             floors: 2,
-            total_seats: 34,
+            total_seats: 40,
             icon: 'fa-bed',
-            badge: 'Giường nằm 34 chỗ',
-            seat_codes: Array.from({length: 15}, (_, i) => 'A' + (i + 1)).concat(['A17', 'A18'])
-                .concat(Array.from({length: 15}, (_, i) => 'B' + (i + 1))).concat(['B17', 'B18']).join(', ')
-        },
-        {
-            name: 'Xe giường nằm cabin',
-            desc: 'Phòng riêng: Tầng 1 (1..11 + WC) | Tầng 2 (12..22)',
-            floors: 2,
-            total_seats: 22,
-            icon: 'fa-door-closed',
-            badge: 'Cabin phòng riêng',
-            seat_codes: Array.from({length: 22}, (_, i) => String(i + 1)).join(', ')
+            badge: 'Giường nằm 40 chỗ',
+            seat_codes: 'A1, B1, C1, A3, B3, C3, A5, B5, C5, A7, B7, C7, A9, B9, C9, A11, A13, B11, C13, C11, A2, B2, C2, A4, B4, C4, A6, B6, C6, A8, B8, C8, A10, B10, C10, A12, A14, B12, C14, C12'
         },
         {
             name: 'Xe limosin 9 chỗ',
@@ -159,159 +150,193 @@
         if (parseInt(this.seatData.floors) === 1) {
             return floorNum === 1 ? list : [];
         }
+        const hasAB = list.some(s => s.startsWith('A')) && list.some(s => s.startsWith('B'));
+        if (hasAB) {
+            return list.filter(s => s.startsWith(floorNum === 1 ? 'A' : 'B'));
+        }
         let half = Math.ceil(list.length / 2);
         return floorNum === 1 ? list.slice(0, half) : list.slice(half);
     }
 }">
-    <!-- Top Action & Search Bar -->
-    <div class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
-        @if(session('error'))
-        <div class="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
+    <style>
+        @keyframes vehicleSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .vehicle-row-card {
+            animation: vehicleSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .vehicle-row-card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+
+    @if(session('error'))
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
             <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
             <span>{{ session('error') }}</span>
         </div>
-        @endif
+    @endif
 
-        @if($errors->any())
-        <div class="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+    @if($errors->any())
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
             <div class="font-bold flex items-center gap-1.5 text-rose-700">
                 <i class="fa-solid fa-triangle-exclamation"></i>
                 <span>Dữ liệu chưa hợp lệ:</span>
             </div>
             <ul class="list-disc list-inside pl-1 text-[11px] text-rose-700">
                 @foreach($errors->all() as $err)
-                <li>{{ $err }}</li>
+                    <li>{{ $err }}</li>
                 @endforeach
             </ul>
         </div>
-        @endif
+    @endif
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 class="text-sm font-bold text-slate-900">Danh sách xe khách & Sơ đồ ghế</h2>
-
-            @if(auth()->user()->isAdmin())
-            <button @click="showAddModal = true" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>Thêm xe mới</span>
-            </button>
-            @endif
-        </div>
-
-        <!-- Filter / Search Form -->
-        <form method="GET" action="{{ route('admin.operators') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3 pt-3 border-t border-slate-100 text-xs">
-            <div class="sm:col-span-2">
-                <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Tìm biển số xe, loại xe..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+    <!-- Thanh Lọc Gọn Gàng -->
+    <div class="bg-white rounded-2xl border border-[#DFD9C8] p-3.5 shadow-2xs">
+        <form method="GET" action="{{ route('admin.operators') }}" class="flex flex-wrap items-center gap-2.5">
+            <!-- Tìm kiếm -->
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C4632] text-xs pointer-events-none" aria-hidden="true"></i>
+                <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Tìm biển số xe, loại xe..."
+                       class="w-full h-10 pl-9 pr-3 bg-white border border-[#DFD9C8] rounded-xl text-[13px] font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all">
             </div>
 
-            <div class="flex items-center gap-1.5">
-                <select name="status" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">-- Trạng thái --</option>
+            <!-- Trạng thái -->
+            <div class="relative w-full sm:w-48">
+                <i class="fa-solid fa-tag absolute left-3 top-1/2 -translate-y-1/2 text-[#5C4632] text-xs pointer-events-none" aria-hidden="true"></i>
+                <select name="status" aria-label="Trạng thái xe"
+                        class="w-full h-10 pl-8 pr-7 bg-white border border-[#DFD9C8] rounded-xl text-[13px] font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all">
+                    <option value="">Tất cả trạng thái</option>
                     <option value="1" {{ ($status ?? '') === '1' ? 'selected' : '' }}>Hoạt động</option>
                     <option value="0" {{ ($status ?? '') === '0' ? 'selected' : '' }}>Tạm dừng</option>
                 </select>
+            </div>
 
-                <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold whitespace-nowrap cursor-pointer">
-                    Lọc
+            <!-- Nút hành động -->
+            <div class="flex items-center gap-2 ml-auto">
+                <button type="submit"
+                        class="h-10 px-4 rounded-xl btn-sky font-bold text-[13px] shadow-2xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-filter text-xs" aria-hidden="true"></i>
+                    <span>Lọc</span>
                 </button>
-
-                @if(!empty($search) || ($status !== null && $status !== ''))
-                <a href="{{ route('admin.operators') }}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold whitespace-nowrap" title="Bỏ lọc">
-                    <i class="fa-solid fa-rotate-left"></i>
+                <a href="{{ route('admin.operators') }}" title="Đặt lại bộ lọc" aria-label="Đặt lại bộ lọc"
+                   class="h-10 w-10 rounded-xl border border-[#DFD9C8] bg-[#F3F0E6] hover:bg-[#E7E2D2] text-[#5C4632] flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-rotate-left text-xs" aria-hidden="true"></i>
                 </a>
+                @if(auth()->user()->isAdmin())
+                    <button type="button" @click="showAddModal = true"
+                            class="h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-[13px] shadow-2xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                        <span>Thêm xe mới</span>
+                    </button>
                 @endif
             </div>
         </form>
     </div>
 
-    <!-- Vehicles Grid Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @forelse($vehicles as $v)
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between hover:border-slate-300 hover:shadow-md transition-all duration-200">
-            <div>
-                <!-- Header -->
-                <div class="flex items-start justify-between pb-3.5 border-b border-slate-100 mb-3.5 gap-2">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-sm">
+    <!-- Danh sách xe theo chiều ngang -->
+    <div class="bg-white rounded-2xl border border-[#DFD9C8] shadow-2xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[#DFD9C8] flex items-center justify-between gap-2" style="background-color: #E7E2D2;">
+            <h2 class="text-sm font-black text-[#5C4632] uppercase tracking-wide">Danh sách phương tiện</h2>
+            <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#DFD9C8] text-[#5C4632] font-bold text-xs">
+                {{ $vehicles->total() }} xe
+            </span>
+        </div>
+        <div class="p-3 space-y-2.5 bg-white">
+            @forelse($vehicles as $idx => $v)
+                @php
+                    $isActive = (int) $v->status === 1;
+                    $previewSeats = $v->seatTemplates ? $v->seatTemplates->take(5) : collect();
+                    $extraSeats = max(($v->seat_templates_count ?? 0) - 5, 0);
+                @endphp
+                <div style="animation-delay: {{ min($idx * 30, 240) }}ms"
+                     class="vehicle-row-card group bg-white rounded-xl border border-slate-200 hover:border-sky-300 hover:shadow-md px-4 py-3.5 grid grid-cols-12 items-center gap-3">
+                    <!-- Biển số & Loại xe -->
+                    <div class="col-span-12 sm:col-span-5 lg:col-span-4 flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-base flex-shrink-0">
                             <i class="fa-solid fa-bus-simple"></i>
                         </div>
-                        <div>
-                            <h3 class="font-extrabold text-sm text-slate-900 font-mono">{{ $v->license_plate }}</h3>
-                            <span class="text-[11px] text-slate-500">{{ $v->vehicle_type }}</span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-black text-slate-900 text-sm tracking-wide">{{ $v->license_plate }}</span>
+                                <span class="text-[11px] font-mono text-slate-400">#{{ $v->id }}</span>
+                            </div>
+                            <div class="text-xs font-semibold text-slate-600 truncate mt-0.5">{{ $v->vehicle_type }}</div>
+                            @if($v->assistant_phone)
+                                <div class="text-[11px] font-bold text-sky-700 flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-phone text-[10px]"></i>
+                                    <span>Lơ xe: <span class="font-mono">{{ $v->assistant_phone }}</span></span>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
-                    <div>
-                        @if((int)$v->status === 1)
-                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] inline-flex items-center">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span> Hoạt động
+                    <!-- Thông số ghế / tầng / chuyến -->
+                    <div class="col-span-6 sm:col-span-4 lg:col-span-3 flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs">
+                            <x-bus.seat-icon class="w-3.5 h-3.5 text-sky-600 flex-shrink-0" />
+                            <span>{{ $v->total_seats }} ghế</span>
                         </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs">
+                            <i class="fa-solid fa-layer-group text-slate-500 text-[11px]"></i>
+                            <span>{{ $v->floors }} tầng</span>
+                        </span>
+                    </div>
+
+                    <!-- Sơ đồ mã ghế trực quan -->
+                    <div class="col-span-6 sm:col-span-3 lg:col-span-3 hidden md:flex flex-wrap items-center gap-1">
+                        @if($previewSeats->isNotEmpty())
+                            @foreach($previewSeats as $seat)
+                                <span class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-700 font-mono font-bold text-[11px]">
+                                    {{ $seat->seat_code }}
+                                </span>
+                            @endforeach
+                            @if($extraSeats > 0)
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono font-bold text-[11px]">
+                                    +{{ $extraSeats }}
+                                </span>
+                            @endif
                         @else
-                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[10px] inline-flex items-center">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1"></span> Tạm dừng
-                        </span>
+                            <span class="text-xs text-slate-400 italic">Chưa có sơ đồ</span>
+                        @endif
+                    </div>
+
+                    <!-- Trạng thái & Thao tác -->
+                    <div class="col-span-12 lg:col-span-2 flex items-center justify-end gap-2">
+                        @if($isActive)
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs inline-flex items-center gap-1.5 whitespace-nowrap">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Hoạt động
+                            </span>
+                        @else
+                            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs inline-flex items-center gap-1.5 whitespace-nowrap">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                Tạm dừng
+                            </span>
+                        @endif
+
+                        @if(auth()->user()->isAdmin())
+                            <button type="button" @click="openEdit({{ $v->toJson() }})" title="Cập nhật xe & sơ đồ ghế"
+                                    class="w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-600 text-sky-600 hover:text-white flex items-center justify-center transition-all active:scale-90 cursor-pointer">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button type="button" @click="openDelete({{ $v->toJson() }})" title="Xóa xe"
+                                    class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white flex items-center justify-center transition-all active:scale-90 cursor-pointer">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
                         @endif
                     </div>
                 </div>
-
-                <!-- Specs -->
-                <div class="grid grid-cols-3 gap-2 py-2 mb-3 bg-slate-50 rounded-xl p-2.5 text-center text-xs">
-                    <div>
-                        <span class="text-[10px] text-slate-400 block font-bold">TỔNG SỐ GHẾ</span>
-                        <span class="font-bold text-slate-800 text-sm">{{ $v->total_seats }}</span>
-                    </div>
-                    <div class="border-x border-slate-200">
-                        <span class="text-[10px] text-slate-400 block font-bold">SỐ TẦNG</span>
-                        <span class="font-bold text-slate-800 text-sm">{{ $v->floors }} tầng</span>
-                    </div>
-                    <div>
-                        <span class="text-[10px] text-slate-400 block font-bold">CHUYẾN XE</span>
-                        <span class="font-bold text-blue-600 text-sm">{{ $v->trips_count }}</span>
-                    </div>
+            @empty
+                <div class="py-12 px-4 text-center bg-white rounded-xl border border-slate-200">
+                    <i class="fa-solid fa-bus text-3xl text-slate-300 mb-2 block"></i>
+                    <div class="text-sm font-bold text-slate-700">Chưa tìm thấy phương tiện xe nào</div>
+                    <p class="text-xs text-slate-500 mt-0.5">Thử thay đổi bộ lọc hoặc thêm xe mới vào hệ thống.</p>
                 </div>
-
-                <div class="text-[11px] text-slate-500 space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <span>Sơ đồ ghế mẫu:</span>
-                        <span class="font-mono font-bold text-slate-700">{{ $v->seat_templates_count }} vị trí</span>
-                    </div>
-
-                    <!-- Hiển thị ngắn danh sách mã ghế nếu có -->
-                    @if($v->seatTemplates && $v->seatTemplates->isNotEmpty())
-                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 text-[10px] font-mono text-slate-600 truncate" title="{{ $v->seatTemplates->pluck('seat_code')->implode(', ') }}">
-                        <span class="font-bold text-blue-600">Mã ghế:</span> {{ $v->seatTemplates->take(10)->pluck('seat_code')->implode(', ') }}{{ $v->seatTemplates->count() > 10 ? '...' : '' }}
-                    </div>
-                    @endif
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-4">
-                <span class="text-[11px] text-slate-400 font-mono">#{{ $v->id }}</span>
-
-                @if(auth()->user()->isAdmin())
-                <div class="flex items-center space-x-1.5">
-                    <!-- Nút Cập nhật thông tin & sơ đồ xe -->
-                    <button @click="openEdit({{ $v->toJson() }})" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer" title="Cập nhật thông tin & sơ đồ ghế">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <span>Cập nhật</span>
-                    </button>
-
-                    <!-- Nút Xóa xe -->
-                    <button @click="openDelete({{ $v->toJson() }})" class="p-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold text-xs transition-colors cursor-pointer" title="Xóa xe">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </div>
-                @endif
-            </div>
+            @endforelse
         </div>
-        @empty
-        <div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-xs text-slate-500">
-            <i class="fa-solid fa-bus text-4xl text-slate-300 mb-3 block"></i>
-            <p class="font-bold text-sm text-slate-700">Chưa tìm thấy phương tiện xe nào</p>
-            <p class="mt-1">Thử thay đổi bộ lọc tìm kiếm hoặc thêm xe mới vào hệ thống.</p>
-        </div>
-        @endforelse
-    </div>
 
     <!-- Pagination -->
     @if($vehicles->hasPages())
@@ -335,7 +360,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.operators.store') }}" method="POST" class="space-y-3.5" x-data="{ addSeats: 34, addFloors: 2 }">
+            <form action="{{ route('admin.operators.store') }}" method="POST" class="space-y-3.5" x-data="{ addSeats: 40, addFloors: 2 }">
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="sm:col-span-2">
@@ -344,20 +369,23 @@
                     </div>
 
                     <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Số điện thoại lơ xe</label>
+                        <input type="text" name="assistant_phone" placeholder="VD: 0912345678" maxlength="20" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 font-mono font-bold focus:outline-none focus:border-blue-500 focus:bg-white text-xs">
+                    </div>
+
+                    <div class="sm:col-span-2">
                         <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Loại xe <span class="text-rose-500">*</span></label>
                         <select name="vehicle_type" @change="
                             if ($el.value === 'Xe ghế ngồi 16 chỗ') { addSeats = 15; addFloors = 1; }
-                            else if ($el.value === 'Xe ghế ngồi 29 chỗ') { addSeats = 29; addFloors = 1; }
+                            else if ($el.value === 'Xe ghế ngồi 29 chỗ') { addSeats = 28; addFloors = 1; }
                             else if ($el.value === 'Xe ghế ngồi 45 chỗ') { addSeats = 45; addFloors = 1; }
-                            else if ($el.value === 'Xe giường nằm phổ thông') { addSeats = 34; addFloors = 2; }
-                            else if ($el.value === 'Xe giường nằm cabin') { addSeats = 22; addFloors = 2; }
+                            else if ($el.value === 'Xe giường nằm 40 chỗ') { addSeats = 40; addFloors = 2; }
                             else if ($el.value === 'Xe limosin 9 chỗ') { addSeats = 9; addFloors = 1; }
                         " required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white text-xs font-bold">
                             <option value="Xe ghế ngồi 16 chỗ">Xe ghế ngồi 16 chỗ</option>
                             <option value="Xe ghế ngồi 29 chỗ">Xe ghế ngồi 29 chỗ</option>
                             <option value="Xe ghế ngồi 45 chỗ">Xe ghế ngồi 45 chỗ</option>
-                            <option value="Xe giường nằm phổ thông" selected>Xe giường nằm phổ thông</option>
-                            <option value="Xe giường nằm cabin">Xe giường nằm hạng sang</option>
+                            <option value="Xe giường nằm 40 chỗ" selected>Xe giường nằm 40 chỗ</option>
                             <option value="Xe limosin 9 chỗ">Xe limosin 9 chỗ</option>
                         </select>
                     </div>
@@ -423,13 +451,17 @@
                             </div>
 
                             <div>
+                                <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Số điện thoại lơ xe</label>
+                                <input type="text" name="assistant_phone" x-model="editData.assistant_phone" placeholder="VD: 0912345678" maxlength="20" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-mono font-bold text-xs focus:outline-none focus:border-blue-500 focus:bg-white">
+                            </div>
+
+                            <div>
                                 <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Loại xe (Tự động chọn sơ đồ) <span class="text-rose-500">*</span></label>
                                 <select name="vehicle_type" x-model="editData.vehicle_type" @change="onEditTypeChange($el.value)" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white text-xs font-bold">
                                     <option value="Xe ghế ngồi 16 chỗ">Xe ghế ngồi 16 chỗ</option>
                                     <option value="Xe ghế ngồi 29 chỗ">Xe ghế ngồi 29 chỗ</option>
                                     <option value="Xe ghế ngồi 45 chỗ">Xe ghế ngồi 45 chỗ</option>
-                                    <option value="Xe giường nằm phổ thông">Xe giường nằm phổ thông</option>
-                                    <option value="Xe giường nằm cabin">Xe giường nằm hạng sang</option>
+                                    <option value="Xe giường nằm 40 chỗ">Xe giường nằm 40 chỗ</option>
                                     <option value="Xe limosin 9 chỗ">Xe limosin 9 chỗ</option>
                                 </select>
                             </div>
@@ -449,10 +481,6 @@
                             </div>
                         </div>
 
-                        <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-blue-800 text-[11px] leading-relaxed">
-                            <i class="fa-solid fa-wand-magic-sparkles text-blue-600 mr-1"></i>
-                            Khi bạn chọn <strong>Loại xe</strong>, hệ thống tự động chọn sẵn sơ đồ ghế tương ứng bên cạnh và đồng bộ lại CSDL khi lưu.
-                        </div>
                     </div>
 
                     <!-- Cột Phải: Khu vực xem trước mặt bằng sơ đồ tự động -->
@@ -460,10 +488,10 @@
                         <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex-shrink-0">
                             <div class="flex items-center space-x-2">
                                 <span class="font-extrabold text-slate-800 text-xs">Sơ đồ tương ứng:</span>
-                                <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[11px]" x-text="seatData.selected_template === 'Xe giường nằm cabin' ? 'Xe giường nằm hạng sang' : seatData.selected_template"></span>
+                                <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[11px]" x-text="seatData.selected_template"></span>
                             </div>
 
-                            <div x-show="parseInt(seatData.floors) === 2" class="flex rounded-lg bg-slate-200 p-0.5 text-[10px] font-bold">
+                            <div x-show="parseInt(seatData.floors) === 2 && seatData.selected_template !== 'Xe giường nằm 40 chỗ'" class="flex rounded-lg bg-slate-200 p-0.5 text-[10px] font-bold">
                                 <button type="button" @click="seatData.activeFloorTab = 1"
                                     class="px-2.5 py-1 rounded-md transition-all cursor-pointer"
                                     :class="seatData.activeFloorTab === 1 ? 'bg-white text-blue-700 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'">
@@ -478,357 +506,249 @@
                         </div>
 
                         <div class="p-4 overflow-y-auto flex-1">
-                            <!-- Bố cục trực quan riêng cho Xe 29 chỗ -->
+                            <!-- Bố cục trực quan riêng cho Xe 29 chỗ (7 hàng 2-2: 1..28) -->
                             <template x-if="seatData.selected_template === 'Xe ghế ngồi 29 chỗ'">
-                                <div class="w-full max-w-sm mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2.5">
-                                    <!-- Đầu xe: [ Tài xế ] bên trái và [ Ghế 3 ] [ Ghế 4 ] cùng khoang trước -->
+                                <div class="w-fit mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2.5">
+                                    <!-- Khoang đầu: Icon tài xế & Cửa lên xuống -->
                                     <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-                                        <div class="flex-1 h-10 rounded-xl bg-slate-100 border border-slate-300 text-center font-bold text-slate-700 text-xs flex items-center justify-center gap-1.5 shadow-2xs">
-                                            <i class="fa-solid fa-dharmachakra text-slate-700 text-xs"></i>
-                                            <span>Tài xế</span>
+                                        <div class="w-[86px] h-10 flex items-center justify-center" title="Tài xế">
+                                            <i class="fa-solid fa-dharmachakra text-slate-800 text-xl"></i>
                                         </div>
-                                        <div class="w-7"></div>
-                                        <div class="flex-1 flex gap-1.5">
-                                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1.5 font-sans font-bold text-xs text-slate-800 shadow-2xs hover:bg-sky-100 transition-all">
-                                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                                <span>3</span>
-                                            </div>
-                                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1.5 font-sans font-bold text-xs text-slate-800 shadow-2xs hover:bg-sky-100 transition-all">
-                                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                                <span>4</span>
-                                            </div>
+                                        <div class="h-10 text-[10px] font-extrabold text-slate-900 bg-white border border-slate-300 px-2.5 rounded-xl flex items-center justify-center gap-1 shadow-2xs whitespace-nowrap">
+                                            <i class="fa-solid fa-door-open text-slate-800 text-[10px]"></i>
+                                            <span>Lối lên xuống</span>
                                         </div>
                                     </div>
 
-                                    <!-- Thân xe: Dãy ghế bên trái - Mũi tên lối đi - Dãy ghế bên phải -->
-                                    <div class="flex items-stretch gap-2">
-                                        <!-- Dãy bên trái (6 hàng) -->
-                                        <div class="flex-1 flex flex-col justify-between gap-2">
+                                    <!-- Thân xe: 7 hàng ghế 2-2 & Mũi tên lối đi ở giữa -->
+                                    <div class="grid grid-cols-[auto_28px_auto] gap-x-2 items-stretch">
+                                        <!-- Dãy Trái (phía sau Tài xế - 7 hàng) -->
+                                        <div class="flex flex-col justify-between gap-2">
                                             @php
-                                            $rows29_left = [[1, 2], [5, 6], [9, 10], [13, 14], [17, 18], [21, 22]];
+                                            $rows29_left = [[4, 3], [8, 7], [12, 11], [16, 15], [20, 19], [24, 23], [28, 27]];
                                             @endphp
                                             @foreach($rows29_left as $pair)
                                             <div class="flex gap-1.5">
-                                                <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1.5 font-sans font-bold text-xs text-slate-800 shadow-2xs hover:bg-sky-100 transition-all">
-                                                    <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                                                <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs hover:bg-[#F3F0E6] transition-all">
                                                     <span>{{ $pair[0] }}</span>
                                                 </div>
-                                                <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1.5 font-sans font-bold text-xs text-slate-800 shadow-2xs hover:bg-sky-100 transition-all">
-                                                    <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                                                <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs hover:bg-[#F3F0E6] transition-all">
                                                     <span>{{ $pair[1] }}</span>
                                                 </div>
                                             </div>
                                             @endforeach
                                         </div>
 
-                                        <!-- Mũi tên lối đi từ trên xuống dưới -->
-                                        <div class="w-7 flex flex-col items-center justify-center py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 select-none text-slate-400" title="Lối đi">
-                                            <svg class="w-4 h-full max-h-48" viewBox="0 0 24 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M12 4V112M12 112L5 104M12 112L19 104" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
-                                        </div>
+                                        <!-- Khoảng trống lối đi -->
+                                        <div class="w-7" aria-hidden="true"></div>
 
-                                        <!-- Dãy bên phải (5 hàng ghế + Lối lên xuống giữa 7,8 và 11,12) -->
-                                        <div class="flex-1 flex flex-col justify-between gap-2">
+                                        <!-- Dãy Phải (phía sau Lối lên xuống - 7 hàng) -->
+                                        <div class="flex flex-col justify-between gap-2">
                                             @php
-                                            $rows29_right = [[7, 8], [11, 12], [15, 16], [19, 20], [23, 24]];
+                                            $rows29_right = [[2, 1], [6, 5], [10, 9], [14, 13], [18, 17], [22, 21], [26, 25]];
                                             @endphp
-                                            @foreach($rows29_right as $idx => $pair)
-                                            @if($idx === 1)
-                                            <div class="h-10 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-800 text-[10px] font-extrabold flex items-center justify-center gap-1 shadow-2xs">
-                                                <i class="fa-solid fa-door-open text-emerald-700"></i>
-                                                <span>Lối lên xuống</span>
-                                            </div>
-                                            @endif
+                                            @foreach($rows29_right as $pair)
                                             <div class="flex gap-1.5">
-                                                <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1.5 font-sans font-bold text-xs text-slate-800 shadow-2xs hover:bg-sky-100 transition-all">
-                                                    <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                                                <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs hover:bg-[#F3F0E6] transition-all">
                                                     <span>{{ $pair[0] }}</span>
                                                 </div>
-                                                <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1.5 font-sans font-bold text-xs text-slate-800 shadow-2xs hover:bg-sky-100 transition-all">
-                                                    <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                                                <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs hover:bg-[#F3F0E6] transition-all">
                                                     <span>{{ $pair[1] }}</span>
                                                 </div>
                                             </div>
                                             @endforeach
                                         </div>
-                                    </div>
-
-                                    <!-- Hàng cuối cùng: Băng 5 ghế liền nhau đồng màu -->
-                                    <div class="pt-2.5 border-t-2 border-slate-200">
-                                        <div class="flex gap-1.5">
-                                            @for($s = 25; $s <= 29; $s++)
-                                                <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs hover:bg-sky-100 transition-all">
-                                                <x-bus.seat-icon class="w-3.5 h-3.5 text-sky-600" />
-                                                <span>{{ $s }}</span>
-                                        </div>
-                                        @endfor
                                     </div>
                                 </div>
-                        </div>
-                        </template>
+                            </template>
 
                         <!-- Bố cục trực quan cho Xe ghế ngồi 45 chỗ (Flat 2D Schematic) -->
                         <template x-if="seatData.selected_template === 'Xe ghế ngồi 45 chỗ'">
-                            <div class="w-full max-w-sm mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2.5">
-                                <!-- Khoang đầu: Tài xế & Lối lên xuống rõ ràng (không kính chắn gió) -->
+                            <div class="w-fit mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2.5">
+                                <!-- Khoang đầu: Icon tài xế & Cửa lên xuống -->
                                 <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-                                    <div class="px-3 h-10 rounded-xl bg-slate-100 border border-slate-300 text-center font-bold text-slate-700 text-xs flex items-center justify-center gap-1.5 shadow-2xs">
-                                        <i class="fa-solid fa-dharmachakra text-slate-700 text-xs"></i>
-                                        <span>Tài xế</span>
+                                    <div class="w-[78px] h-9 flex items-center justify-center" title="Tài xế">
+                                        <i class="fa-solid fa-dharmachakra text-slate-800 text-xl"></i>
                                     </div>
-                                    <div class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-400 px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
-                                        <i class="fa-solid fa-door-open text-emerald-700"></i>
+                                    <div class="h-9 text-[10px] font-extrabold text-slate-900 bg-white border border-slate-300 px-2.5 rounded-xl flex items-center justify-center gap-1 shadow-2xs whitespace-nowrap">
+                                        <i class="fa-solid fa-door-open text-slate-800 text-[10px]"></i>
                                         <span>Lối lên xuống</span>
                                     </div>
                                 </div>
 
-                                <!-- 10 hàng ghế 2-2 và mũi tên lối đi ở giữa -->
+                                <!-- 10 hàng ghế 2-2 và mũi tên lối đi ở giữa (thẳng hàng 5 cột) -->
                                 <div class="space-y-2">
-                                    <div class="flex items-stretch gap-2">
-                                        <!-- Cột Trái -->
-                                        <div class="flex-1 space-y-1.5">
+                                    <div class="grid grid-cols-5 gap-1.5 items-stretch">
+                                        <!-- Cột Trái (cột 1-2) -->
+                                        <div class="col-span-2 flex flex-col gap-1.5">
                                             @for($r = 0; $r < 10; $r++)
-                                                <div class="flex gap-1.5">
-                                                <div class="flex-1 h-9 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs transition-all">
-                                                    <x-bus.seat-icon class="w-3.5 h-3.5 text-sky-600" />
-                                                    <span>{{ $r * 4 + 1 }}</span>
+                                                <div class="grid grid-cols-2 gap-1.5">
+                                                    <div class="w-9 h-9 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
+                                                        <span>{{ $r * 4 + 1 }}</span>
+                                                    </div>
+                                                    <div class="w-9 h-9 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
+                                                        <span>{{ $r * 4 + 2 }}</span>
+                                                    </div>
                                                 </div>
-                                                <div class="flex-1 h-9 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs transition-all">
-                                                    <x-bus.seat-icon class="w-3.5 h-3.5 text-sky-600" />
-                                                    <span>{{ $r * 4 + 2 }}</span>
-                                                </div>
+                                            @endfor
                                         </div>
-                                        @endfor
+
+                                        <!-- Khoảng trống lối đi cột 3 -->
+                                        <div aria-hidden="true"></div>
+
+                                        <!-- Cột Phải (cột 4-5) -->
+                                        <div class="col-span-2 flex flex-col gap-1.5">
+                                            @for($r = 0; $r < 10; $r++)
+                                                <div class="grid grid-cols-2 gap-1.5">
+                                                    <div class="w-9 h-9 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
+                                                        <span>{{ $r * 4 + 3 }}</span>
+                                                    </div>
+                                                    <div class="w-9 h-9 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
+                                                        <span>{{ $r * 4 + 4 }}</span>
+                                                    </div>
+                                                </div>
+                                            @endfor
+                                        </div>
                                     </div>
 
-                                    <!-- Mũi tên lối đi từ trên xuống dưới -->
-                                    <div class="w-7 flex flex-col items-center justify-center py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 select-none text-slate-400" title="Lối đi">
-                                        <svg class="w-4 h-full max-h-64" viewBox="0 0 24 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 4V152M12 152L5 144M12 152L19 144" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
+                                    <!-- Hàng cuối 5 ghế (41 - 45) thẳng hàng 5 cột -->
+                                    <div>
+                                        <div class="grid grid-cols-5 gap-1.5">
+                                            @for($s = 41; $s <= 45; $s++)
+                                                <div class="w-9 h-9 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
+                                                    <span>{{ $s }}</span>
+                                                </div>
+                                            @endfor
+                                        </div>
                                     </div>
-
-                                    <!-- Cột Phải -->
-                                    <div class="flex-1 space-y-1.5">
-                                        @for($r = 0; $r < 10; $r++)
-                                            <div class="flex gap-1.5">
-                                            <div class="flex-1 h-9 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs transition-all">
-                                                <x-bus.seat-icon class="w-3.5 h-3.5 text-sky-600" />
-                                                <span>{{ $r * 4 + 3 }}</span>
-                                            </div>
-                                            <div class="flex-1 h-9 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs transition-all">
-                                                <x-bus.seat-icon class="w-3.5 h-3.5 text-sky-600" />
-                                                <span>{{ $r * 4 + 4 }}</span>
-                                            </div>
-                                    </div>
-                                    @endfor
                                 </div>
                             </div>
-
-                            <!-- Hàng cuối 5 ghế (41 - 45) đồng màu -->
-                            <div class="pt-2 border-t-2 border-slate-200">
-                                <div class="flex gap-1.5">
-                                    @for($s = 41; $s <= 45; $s++)
-                                        <div class="flex-1 h-9 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs transition-all">
-                                        <x-bus.seat-icon class="w-3.5 h-3.5 text-sky-600" />
-                                        <span>{{ $s }}</span>
-                                </div>
-                                @endfor
-                            </div>
-                    </div>
-            </div>
-        </div>
-        </template>
-
-        <!-- Bố cục trực quan cho Xe giường nằm phổ thông (Flat 2D Architectural Floor Plan 40-bed) -->
-        <template x-if="seatData.selected_template === 'Xe giường nằm phổ thông'">
-            <div class="w-full max-w-sm mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2.5">
-                <!-- Khoang đầu: Tài xế & Lối lên xuống rõ ràng (không kính chắn gió) -->
-                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-                    <div class="px-3 h-10 rounded-xl bg-slate-100 border border-slate-300 text-center font-bold text-slate-700 text-xs flex items-center justify-center gap-1.5 shadow-2xs">
-                        <i class="fa-solid fa-dharmachakra text-slate-700 text-xs"></i>
-                        <span x-text="seatData.activeFloorTab === 2 ? 'Khoang trên' : 'Tài xế'"></span>
-                    </div>
-                    <div class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-400 px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
-                        <i class="fa-solid fa-door-open text-emerald-700"></i>
-                        <span x-text="seatData.activeFloorTab === 2 ? 'Lối lên cầu thang' : 'Lối lên xuống'"></span>
-                    </div>
-                </div>
-
-                <!-- Thân xe: 3 Dãy Giường Đơn (6 hàng giống nhau, vị trí cuối bên trái là WC) và 2 Mũi tên lối đi -->
-                <div class="flex items-stretch gap-1.5">
-                    <!-- Dãy Giường Trái (5 hàng giường + hàng cuối là WC) -->
-                    <div class="flex-1 space-y-2">
-                        <template x-for="r in [0, 1, 2, 3, 4]" :key="'left-' + r">
-                            <div class="h-12 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 p-1 flex flex-col justify-center gap-0.5 items-center shadow-2xs transition-all">
-                                <x-bus.bed-icon class="w-4 h-4 text-sky-600" />
-                                <span class="font-sans font-bold text-xs text-slate-800"
-                                    x-text="(seatData.activeFloorTab === 2 ? 'B' : 'A') + (r * 3 + 1)"></span>
-                            </div>
                         </template>
-                        <!-- Ghế cuối cùng bên tay trái đổi thành WC -->
-                        <div class="h-12 rounded-xl border-2 border-dashed border-slate-300 bg-slate-100 p-1 flex flex-col justify-center gap-0.5 items-center text-slate-500 font-bold text-[10px] select-none">
-                            <i class="fa-solid fa-restroom text-sm text-slate-600"></i>
-                            <span>WC</span>
-                        </div>
-                    </div>
 
-                    <!-- Mũi tên lối đi 1 -->
-                    <div class="w-5 flex flex-col items-center justify-center py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 select-none text-slate-400" title="Lối đi">
-                        <svg class="w-3.5 h-full max-h-52" viewBox="0 0 24 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 4V132M12 132L5 124M12 132L19 124" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+        <!-- Bố cục trực quan cho Xe giường nằm 40 chỗ (2 tầng hiển thị song song) -->
+        <template x-if="seatData.selected_template === 'Xe giường nằm 40 chỗ'">
+            @php
+                $previewSleeper40F1 = [
+                    ['A1', null, 'B1', null, 'C1'],
+                    ['A3', null, 'B3', null, 'C3'],
+                    ['A5', null, 'B5', null, 'C5'],
+                    ['A7', null, 'B7', null, 'C7'],
+                    ['A9', null, 'B9', null, 'C9'],
+                    ['A11', 'A13', 'B11', 'C13', 'C11'],
+                ];
+                $previewSleeper40F2 = [
+                    ['A2', null, 'B2', null, 'C2'],
+                    ['A4', null, 'B4', null, 'C4'],
+                    ['A6', null, 'B6', null, 'C6'],
+                    ['A8', null, 'B8', null, 'C8'],
+                    ['A10', null, 'B10', null, 'C10'],
+                    ['A12', 'A14', 'B12', 'C14', 'C12'],
+                ];
+            @endphp
+            <div class="w-full max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                <!-- Tầng 1 -->
+                <div class="bg-white p-3 rounded-2xl border-2 border-slate-300 shadow-sm space-y-2.5">
+                    <div class="relative flex items-center justify-center pb-2 border-b border-slate-200 min-h-[28px]">
+                        <i class="fa-solid fa-dharmachakra text-slate-700 text-base absolute left-0.5" title="Tài xế"></i>
+                        <span class="font-extrabold text-slate-800 text-sm">Tầng 1</span>
                     </div>
-
-                    <!-- Dãy Giường Giữa (6 hàng đơn) -->
-                    <div class="flex-1 space-y-2">
-                        <template x-for="r in [0, 1, 2, 3, 4, 5]" :key="'mid-' + r">
-                            <div class="h-12 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 p-1 flex flex-col justify-center gap-0.5 items-center shadow-2xs transition-all">
-                                <x-bus.bed-icon class="w-4 h-4 text-sky-600" />
-                                <span class="font-sans font-bold text-xs text-slate-800"
-                                    x-text="(seatData.activeFloorTab === 2 ? 'B' : 'A') + (r * 3 + 2)"></span>
+                    <div class="space-y-1.5">
+                        @foreach($previewSleeper40F1 as $row)
+                            <div class="grid grid-cols-5 gap-1">
+                                @foreach($row as $code)
+                                    @if($code === null)
+                                        <div></div>
+                                    @else
+                                        <div class="w-full h-[56px] rounded-md border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] px-0.5 pt-1.5 pb-1 flex flex-col items-center justify-between font-sans font-extrabold text-[11px] text-slate-800 shadow-2xs transition-all">
+                                            <span class="leading-none mt-1">{{ $code }}</span>
+                                            <span class="w-[78%] h-[10px] rounded-[3px] bg-[#5C4632]/50"></span>
+                                        </div>
+                                    @endif
+                                @endforeach
                             </div>
-                        </template>
-                    </div>
-
-                    <!-- Mũi tên lối đi 2 -->
-                    <div class="w-5 flex flex-col items-center justify-center py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 select-none text-slate-400" title="Lối đi">
-                        <svg class="w-3.5 h-full max-h-52" viewBox="0 0 24 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 4V132M12 132L5 124M12 132L19 124" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
-
-                    <!-- Dãy Giường Phải (6 hàng đơn) -->
-                    <div class="flex-1 space-y-2">
-                        <template x-for="r in [0, 1, 2, 3, 4, 5]" :key="'right-' + r">
-                            <div class="h-12 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 p-1 flex flex-col justify-center gap-0.5 items-center shadow-2xs transition-all">
-                                <x-bus.bed-icon class="w-4 h-4 text-sky-600" />
-                                <span class="font-sans font-bold text-xs text-slate-800"
-                                    x-text="(seatData.activeFloorTab === 2 ? 'B' : 'A') + (r * 3 + 3)"></span>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-            </div>
-        </template>
-
-        <!-- Bố cục trực quan cho Xe giường nằm cabin VIP (Phòng riêng VIP màu vàng) -->
-        <template x-if="seatData.selected_template === 'Xe giường nằm cabin'">
-            <div class="w-full max-w-sm mx-auto bg-white p-4 rounded-3xl border-2 border-amber-300 shadow-md space-y-2.5">
-                <!-- Khoang đầu: Tài xế & Lối lên xuống rõ ràng (không kính chắn gió) -->
-                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-200">
-                    <div class="px-3 h-10 rounded-xl bg-slate-100 border border-slate-300 text-center font-bold text-slate-700 text-xs flex items-center justify-center gap-1.5 shadow-2xs">
-                        <i class="fa-solid fa-dharmachakra text-slate-700 text-xs"></i>
-                        <span x-text="seatData.activeFloorTab === 2 ? 'Khoang trên' : 'Tài xế'"></span>
-                    </div>
-                    <div class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-400 px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
-                        <i class="fa-solid fa-door-open text-emerald-700"></i>
-                        <span x-text="seatData.activeFloorTab === 2 ? 'Lối lên cầu thang' : 'Lối lên xuống'"></span>
-                    </div>
-                </div>
-
-                <!-- Thân xe: 2 cột Cabin + Mũi tên lối đi ở giữa -->
-                <div class="flex items-stretch gap-2">
-                    <!-- Cột Cabin Trái (1, 3, 5, 7, 9, 11) -->
-                    <div class="flex-1 space-y-2">
-                        @foreach([1, 3, 5, 7, 9, 11] as $num)
-                        <div class="h-12 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 px-2 flex items-center justify-center gap-1.5 shadow-2xs transition-all">
-                            <x-bus.bed-icon class="w-4 h-4 text-amber-600" />
-                            <span class="font-sans font-bold text-xs text-amber-950"
-                                x-text="seatData.activeFloorTab === 2 ? '{{ $num + 11 }}' : '{{ $num }}'"></span>
-                        </div>
                         @endforeach
                     </div>
+                </div>
 
-                    <!-- Mũi tên lối đi từ trên xuống dưới -->
-                    <div class="w-7 flex flex-col items-center justify-center py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 select-none text-slate-400" title="Lối đi">
-                        <svg class="w-4 h-full max-h-52" viewBox="0 0 24 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 4V132M12 132L5 124M12 132L19 124" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                <!-- Tầng 2 -->
+                <div class="bg-white p-3 rounded-2xl border-2 border-slate-300 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-center pb-2 border-b border-slate-200 min-h-[28px]">
+                        <span class="font-extrabold text-slate-800 text-sm">Tầng 2</span>
                     </div>
-
-                    <!-- Cột Cabin Phải (2, 4, 6, 8, 10 + WC) -->
-                    <div class="flex-1 space-y-2">
-                        @foreach([2, 4, 6, 8, 10] as $num)
-                        <div class="h-12 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 px-2 flex items-center justify-center gap-1.5 shadow-2xs transition-all">
-                            <x-bus.bed-icon class="w-4 h-4 text-amber-600" />
-                            <span class="font-sans font-bold text-xs text-amber-950"
-                                x-text="seatData.activeFloorTab === 2 ? '{{ $num + 11 }}' : '{{ $num }}'"></span>
-                        </div>
+                    <div class="space-y-1.5">
+                        @foreach($previewSleeper40F2 as $row)
+                            <div class="grid grid-cols-5 gap-1">
+                                @foreach($row as $code)
+                                    @if($code === null)
+                                        <div></div>
+                                    @else
+                                        <div class="w-full h-[56px] rounded-md border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] px-0.5 pt-1.5 pb-1 flex flex-col items-center justify-between font-sans font-extrabold text-[11px] text-slate-800 shadow-2xs transition-all">
+                                            <span class="leading-none mt-1">{{ $code }}</span>
+                                            <span class="w-[78%] h-[10px] rounded-[3px] bg-[#5C4632]/50"></span>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
                         @endforeach
-
-                        <!-- Phòng WC cuối bên phải -->
-                        <div class="h-12 rounded-xl border-2 border-dashed border-slate-300 bg-slate-100 flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-500 select-none">
-                            <i class="fa-solid fa-restroom text-slate-600"></i>
-                            <span>WC</span>
-                        </div>
                     </div>
                 </div>
             </div>
         </template>
 
-        <!-- Bố cục trực quan cho Xe limosin 9 chỗ (Flat 2D 9-seater VIP Limousine van) -->
+        <!-- Bố cục trực quan cho Xe limosin 9 chỗ (Bỏ nền vàng, giữ chữ VIP vàng ở góc) -->
         <template x-if="seatData.selected_template === 'Xe limosin 9 chỗ'">
-            <div class="w-full max-w-sm mx-auto bg-amber-50/40 p-4 rounded-3xl border-2 border-amber-300 shadow-md space-y-2.5">
-                <!-- Khoang lái: [ Tài xế ] bằng kích thước [ Ghế 1 ] [ Ghế 2 ] (không kính chắn gió) -->
-                <div class="flex items-center gap-1.5 pb-2.5 border-b border-amber-200">
-                    <div class="flex-1 h-10 rounded-xl bg-slate-100 border border-slate-300 text-center font-bold text-slate-700 text-xs flex items-center justify-center gap-1 shadow-2xs">
-                        <i class="fa-solid fa-dharmachakra text-slate-700 text-xs"></i>
-                        <span>Tài xế</span>
+            <div class="w-fit mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2.5">
+                <div class="flex justify-end -mb-1">
+                    <span class="text-xs font-black tracking-widest text-amber-500 uppercase select-none">VIP</span>
+                </div>
+                <!-- Khoang lái: Icon tài xế + [ Ghế 1 ] [ Ghế 2 ] thẳng hàng 3 cột -->
+                <div class="grid grid-cols-3 gap-2.5 pb-2.5 border-b border-slate-200">
+                    <div class="w-11 h-11 flex items-center justify-center" title="Tài xế">
+                        <i class="fa-solid fa-dharmachakra text-slate-800 text-xl"></i>
                     </div>
-                    <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                        <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                    <div class="w-11 h-11 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
                         <span>1</span>
                     </div>
-                    <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                        <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                    <div class="w-11 h-11 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
                         <span>2</span>
                     </div>
                 </div>
 
-                <!-- Lối lên xuống rõ nét -->
+                <!-- Lối lên xuống -->
                 <div class="flex justify-end">
-                    <div class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-400 px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
-                        <i class="fa-solid fa-door-open text-emerald-700"></i>
+                    <div class="text-[10px] font-extrabold text-slate-900 bg-white border border-slate-300 px-2.5 py-1 rounded-full flex items-center gap-1 shadow-2xs">
+                        <i class="fa-solid fa-door-open text-slate-800"></i>
                         <span>Lối lên xuống</span>
                     </div>
                 </div>
 
-                <!-- 2 hàng ghế VIP giữa + Mũi tên lối đi dọc -->
-                <div class="flex items-stretch gap-2">
-                    <div class="flex-1 space-y-2">
+                <!-- 2 hàng ghế giữa + Mũi tên lối đi dọc thẳng hàng 3 cột -->
+                <div class="grid grid-cols-3 gap-2.5 items-stretch">
+                    <div class="flex flex-col gap-2.5">
                         @foreach([3, 5] as $num)
-                        <div class="h-12 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 px-2.5 flex items-center justify-center gap-1.5 shadow-2xs transition-all">
-                            <x-bus.seat-icon class="w-4 h-4 text-amber-600" />
-                            <span class="font-sans font-bold text-xs text-amber-950">{{ $num }}</span>
+                        <div class="w-11 h-11 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center shadow-2xs transition-all">
+                            <span class="font-sans font-extrabold text-xs text-slate-800">{{ $num }}</span>
                         </div>
                         @endforeach
                     </div>
 
-                    <!-- Mũi tên lối đi từ trên xuống dưới -->
-                    <div class="w-7 flex flex-col items-center justify-center py-2 rounded-xl bg-white/80 border border-dashed border-amber-300 select-none text-amber-500" title="Lối đi">
-                        <svg class="w-4 h-full max-h-24" viewBox="0 0 24 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 4V72M12 72L5 64M12 72L19 64" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
+                    <!-- Khoảng trống lối đi ở cột giữa -->
+                    <div aria-hidden="true"></div>
 
-                    <div class="flex-1 space-y-2">
+                    <div class="flex flex-col gap-2.5">
                         @foreach([4, 6] as $num)
-                        <div class="h-12 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 px-2.5 flex items-center justify-center gap-1.5 shadow-2xs transition-all">
-                            <x-bus.seat-icon class="w-4 h-4 text-amber-600" />
-                            <span class="font-sans font-bold text-xs text-amber-950">{{ $num }}</span>
+                        <div class="w-11 h-11 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center shadow-2xs transition-all">
+                            <span class="font-sans font-extrabold text-xs text-slate-800">{{ $num }}</span>
                         </div>
                         @endforeach
                     </div>
                 </div>
 
-                <!-- Băng 3 ghế cuối đồng màu -->
-                <div class="pt-2 border-t-2 border-amber-200">
-                    <div class="flex gap-1.5">
+                <!-- Băng 3 ghế cuối đồng màu thẳng hàng 3 cột -->
+                <div>
+                    <div class="grid grid-cols-3 gap-2.5">
                         @foreach([7, 8, 9] as $num)
-                        <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                            <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                        <div class="w-11 h-11 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
                             <span>{{ $num }}</span>
                         </div>
                         @endforeach
@@ -839,118 +759,61 @@
 
         <!-- Bố cục trực quan cho Xe ghế ngồi 16 chỗ (Flat 2D 16-seater Transit / Minibus) -->
         <template x-if="seatData.selected_template === 'Xe ghế ngồi 16 chỗ'">
-            <div class="w-full max-w-sm mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2">
-                <!-- Khoang trước (không kính chắn gió): [ Tài xế ] [ Ghế 1 ] [ Ghế 2 ] kích thước bằng nhau -->
-                <div class="flex items-center gap-1.5 pb-2.5 border-b border-slate-200">
-                    <div class="flex-1 h-10 rounded-xl bg-slate-100 border border-slate-300 text-center font-bold text-slate-700 text-xs flex items-center justify-center gap-1 shadow-2xs">
-                        <i class="fa-solid fa-dharmachakra text-slate-700 text-xs"></i>
-                        <span>Tài xế</span>
+            <div class="w-fit mx-auto bg-white p-4 rounded-3xl border-2 border-slate-300 shadow-md space-y-2.5">
+                <!-- Khoang trước: Icon tài xế (2 cột) + [ Ghế 1 ] [ Ghế 2 ] thẳng hàng 4 cột -->
+                <div class="grid grid-cols-4 gap-2 pb-2.5 border-b border-slate-200">
+                    <div class="col-span-2 h-10 flex items-center justify-center" title="Tài xế">
+                        <i class="fa-solid fa-dharmachakra text-slate-800 text-xl"></i>
                     </div>
-
-                    <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                        <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                    <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
                         <span>1</span>
                     </div>
-                    <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                        <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
+                    <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
                         <span>2</span>
                     </div>
                 </div>
 
-                <!-- Lối lên xuống rõ nét -->
+                <!-- Lối lên xuống -->
                 <div class="flex justify-end">
-                    <div class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-400 px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
-                        <i class="fa-solid fa-door-open text-emerald-700"></i>
+                    <div class="text-[10px] font-extrabold text-slate-900 bg-white border border-slate-300 px-2.5 py-1 rounded-full flex items-center gap-1 shadow-2xs">
+                        <i class="fa-solid fa-door-open text-slate-800"></i>
                         <span>Lối lên xuống</span>
                     </div>
                 </div>
 
-                <!-- Khoang hành khách: 3 hàng giữa + Mũi tên lối đi từ trên xuống dưới -->
-                <div class="flex items-stretch gap-2">
-                    <div class="flex-1 space-y-2">
-                        <!-- Hàng 2: [Ghế 3][Ghế 4][Ghế 5] -->
-                        <div class="flex gap-1.5">
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>3</span>
+                <!-- Khoang hành khách: 3 hàng giữa (cột 1-3) + Mũi tên lối đi (cột 4) thẳng hàng 4 cột -->
+                <div class="grid grid-cols-4 gap-2 items-stretch">
+                    <div class="col-span-3 flex flex-col gap-2">
+                        @foreach([[3, 4, 5], [6, 7, 8], [9, 10, 11]] as $row)
+                            <div class="grid grid-cols-3 gap-2">
+                                @foreach($row as $num)
+                                    <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
+                                        <span>{{ $num }}</span>
+                                    </div>
+                                @endforeach
                             </div>
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>4</span>
-                            </div>
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>5</span>
-                            </div>
-                        </div>
-
-                        <!-- Hàng 3: [Ghế 6][Ghế 7][Ghế 8] -->
-                        <div class="flex gap-1.5">
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>6</span>
-                            </div>
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>7</span>
-                            </div>
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>8</span>
-                            </div>
-                        </div>
-
-                        <!-- Hàng 4: [Ghế 9][Ghế 10][Ghế 11] -->
-                        <div class="flex gap-1.5">
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>9</span>
-                            </div>
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>10</span>
-                            </div>
-                            <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                                <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                                <span>11</span>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
 
-                    <!-- Mũi tên lối đi từ trên xuống dưới -->
-                    <div class="w-11 flex flex-col items-center justify-center py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 select-none text-slate-400" title="Lối đi">
-                        <svg class="w-5 h-full max-h-24" viewBox="0 0 24 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 4V72M12 72L5 64M12 72L19 64" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
+                    <!-- Khoảng trống lối đi cột 4 -->
+                    <div aria-hidden="true"></div>
                 </div>
 
-                <!-- Hàng cuối 4 ghế liền đồng màu với các ghế trên [Ghế 12][Ghế 13][Ghế 14][Ghế 15] -->
-                <div class="pt-2 border-t-2 border-slate-200">
-                    <div class="flex gap-1.5">
-                        <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                            <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                            <span>12</span>
-                        </div>
-                        <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                            <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                            <span>13</span>
-                        </div>
-                        <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                            <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                            <span>14</span>
-                        </div>
-                        <div class="flex-1 h-10 rounded-xl border border-sky-300 bg-sky-50 flex items-center justify-center gap-1 font-sans font-bold text-xs text-slate-800 shadow-2xs">
-                            <x-bus.seat-icon class="w-4 h-4 text-sky-600" />
-                            <span>15</span>
-                        </div>
+                <!-- Hàng cuối 4 ghế [12][13][14][15] thẳng hàng 4 cột -->
+                <div>
+                    <div class="grid grid-cols-4 gap-2">
+                        @for($num = 12; $num <= 15; $num++)
+                            <div class="w-10 h-10 rounded-xl border-[1.5px] border-[#DFD9C8] bg-[#F9F8F4] hover:bg-[#F3F0E6] flex items-center justify-center font-sans font-extrabold text-xs text-slate-800 shadow-2xs transition-all">
+                                <span>{{ $num }}</span>
+                            </div>
+                        @endfor
                     </div>
                 </div>
             </div>
         </template>
 
         <!-- Bố cục lưới cho các loại xe khác nếu có -->
-        <template x-if="seatData.selected_template !== 'Xe ghế ngồi 29 chỗ' && seatData.selected_template !== 'Xe ghế ngồi 45 chỗ' && seatData.selected_template !== 'Xe giường nằm phổ thông' && seatData.selected_template !== 'Xe giường nằm cabin' && seatData.selected_template !== 'Xe limosin 9 chỗ' && seatData.selected_template !== 'Xe ghế ngồi 16 chỗ'">
+        <template x-if="seatData.selected_template !== 'Xe ghế ngồi 29 chỗ' && seatData.selected_template !== 'Xe ghế ngồi 45 chỗ' && seatData.selected_template !== 'Xe giường nằm 40 chỗ' && seatData.selected_template !== 'Xe limosin 9 chỗ' && seatData.selected_template !== 'Xe ghế ngồi 16 chỗ'">
             <div>
                 <!-- Đầu xe -->
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100 text-[10px] text-slate-400 font-semibold mb-2">
@@ -965,7 +828,7 @@
                     <template x-for="(code, idx) in getFloorSeats(seatData.activeFloorTab || 1)" :key="idx">
                         <div class="py-2 px-1 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 flex flex-col items-center justify-center transition-all">
                             <i class="fa-solid text-indigo-500 text-xs mb-1"
-                                :class="parseInt(seatData.floors) === 2 ? 'fa-bed' : 'fa-couch'"></i>
+                                :class="parseInt(seatData.floors) === 2 ? 'fa-bed' : 'fa-chair'"></i>
                             <span class="font-mono font-bold text-xs text-indigo-900 leading-tight" x-text="code"></span>
                         </div>
                     </template>
